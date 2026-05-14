@@ -1,0 +1,27 @@
+import { useNavigate } from 'react-router-dom';
+import AuthCard from '@/components/auth/AuthCard.jsx';
+import RegisterForm from '@/components/auth/RegisterForm.jsx';
+
+function RegisterPage() {
+  const navigate = useNavigate();
+
+  const handleSuccess = () => {
+    navigate('/login', {
+      state: {
+        message: 'Conta criada com sucesso. Entre com seu email e senha.',
+      },
+    });
+  };
+
+  return (
+    <AuthCard
+      eyebrow="Cadastro"
+      subtitle="Crie sua conta para acompanhar solicitacoes e receber atualizacoes do atendimento publico."
+      title="Portal do Cidadao"
+    >
+      <RegisterForm onSuccess={handleSuccess} />
+    </AuthCard>
+  );
+}
+
+export default RegisterPage;

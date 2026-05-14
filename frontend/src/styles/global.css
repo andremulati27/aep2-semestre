@@ -10,3 +10,90 @@ body {
 .request-panel {
   border-radius: 8px;
 }
+
+.auth-shell {
+  align-items: center;
+  background:
+    linear-gradient(rgba(32, 35, 39, 0.78), rgba(32, 35, 39, 0.78)),
+    url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80');
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.auth-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  max-width: 780px;
+  padding: 32px;
+  width: 100%;
+}
+
+.auth-card__header {
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+}
+
+.auth-card__eyebrow {
+  color: #5f6874;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.auth-card__header h1 {
+  color: #202329;
+  font-size: clamp(1.8rem, 4vw, 2.35rem);
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.auth-card__header p {
+  color: #5f6874;
+  margin: 0;
+  max-width: 620px;
+}
+
+.auth-form .form-control,
+.auth-login-placeholder .form-control {
+  border-color: #cfd4da;
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.auth-form .form-control:focus,
+.auth-login-placeholder .form-control:focus {
+  border-color: #4b5563;
+  box-shadow: 0 0 0 0.2rem rgba(75, 85, 99, 0.18);
+}
+
+.auth-form__checks {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.auth-form__footer {
+  color: #5f6874;
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+.auth-form__footer a {
+  color: #202329;
+  font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+  .auth-card {
+    padding: 24px 18px;
+  }
+}
