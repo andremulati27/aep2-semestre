@@ -11,6 +11,6 @@ export async function loginUser(payload) {
 }
 
 export async function createVisitorSession() {
-  const response = await api.post('/auth/visitor');
+  const response = await api.post('/auth/anonymous');
   return response.data;
 }

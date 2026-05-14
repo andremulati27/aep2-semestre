@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import AuthCard from '@/components/auth/AuthCard.jsx';
+import { storeAuth } from '@/services/auth/authStorage.js';
 import { createVisitorSession, loginUser } from '@/services/auth/authService.js';
 
 function LoginPage() {
@@ -18,8 +19,8 @@ function LoginPage() {
 
     try {
       const response = await loginUser(credentials);
-      localStorage.setItem('portal.auth', JSON.stringify(response.data));
-      navigate('/', { state: { message: 'Login realizado com sucesso.' } });
+      storeAuth(response.data);
+      navigate('/dashboard', { state: { message: 'Login realizado com sucesso.' } });
     } catch (requestError) {
       setError(requestError.response?.data?.message ?? 'Email ou senha invalidos.');
     } finally {
@@ -33,8 +34,8 @@ function LoginPage() {
 
     try {
       const response = await createVisitorSession();
-      localStorage.setItem('portal.auth', JSON.stringify(response.data));
-      navigate('/', { state: { message: 'Voce entrou como visitante.' } });
+      storeAuth(response.data);
+      navigate('/dashboard', { state: { message: 'Voce entrou como visitante.' } });
     } catch {
       setError('Nao foi possivel iniciar o acesso anonimo agora.');
     } finally {
@@ -45,7 +46,8 @@ function LoginPage() {
   return (
     <AuthCard
       eyebrow="Acesso"
-      subtitle="Entre com sua conta ou continue como visitante para usar as funcionalidades publicas."
+      footerNote="O Portal do Cidadao centraliza solicitacoes publicas, acompanhamento de servicos e comunicacao entre cidadaos e orgaos responsaveis."
+      subtitle="Entre com sua conta ou continue como visitante."
       title="Portal do Cidadao"
     >
       {location.state?.message && <div className="alert alert-success">{location.state.message}</div>}
@@ -90,9 +92,9 @@ function LoginPage() {
         {isVisitorLoading ? 'Iniciando acesso...' : 'Entrar Anonimamente'}
       </button>
 
-      <p className="auth-form__footer">
-        Ainda nao possui conta? <Link to="/cadastro">Criar conta</Link>
-      </p>
+      <Link className="btn btn-link auth-create-link" to="/cadastro">
+        Criar Conta
+      </Link>
     </AuthCard>
   );
 }
