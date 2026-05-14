@@ -13,9 +13,30 @@ function LoginPage() {
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [isVisitorLoading, setIsVisitorLoading] = useState(false);
 
+  const createDemoSession = (message = 'Modo demonstracao iniciado.') => {
+    storeAuth({
+      userId: 0,
+      fullName: 'Admin Demo',
+      email: 'admin@.com',
+      role: 'VISITOR',
+      temporary: true,
+      active: true,
+      lastLogin: new Date().toISOString(),
+      token: 'demo-local-admin-session',
+    });
+
+    navigate('/dashboard', { state: { message } });
+  };
+
   const handleLogin = async (event) => {
     event.preventDefault();
     setError('');
+
+    if (credentials.email.trim() === 'admin@.com' && credentials.password === '1234') {
+      createDemoSession('Acesso de demonstracao iniciado.');
+      return;
+    }
+
     setIsLoginLoading(true);
 
     try {
@@ -30,18 +51,7 @@ function LoginPage() {
   };
 
   const handleDemoAccess = () => {
-    storeAuth({
-      userId: 0,
-      fullName: 'Cidadao Demo',
-      email: 'demo@portal.local',
-      role: 'VISITOR',
-      temporary: true,
-      active: true,
-      lastLogin: new Date().toISOString(),
-      token: 'demo-local-session',
-    });
-
-    navigate('/dashboard', { state: { message: 'Modo demonstracao iniciado.' } });
+    createDemoSession();
   };
 
   const handleVisitorAccess = async () => {
@@ -63,13 +73,14 @@ function LoginPage() {
     <AuthCard
       eyebrow="Acesso"
       footerNote="O Portal do Cidadao centraliza solicitacoes publicas, acompanhamento de servicos e comunicacao entre cidadaos e orgaos responsaveis."
+      mode="login"
       subtitle="Entre com sua conta ou continue como visitante."
       title="Portal do Cidadao"
     >
       {location.state?.message && <div className="alert alert-success">{location.state.message}</div>}
       {error && <div className="alert alert-danger">{error}</div>}
 
-      <form className="auth-login-placeholder" onSubmit={handleLogin}>
+      <form className="auth-login-placeholder" noValidate onSubmit={handleLogin}>
         <label className="form-label" htmlFor="loginEmail">
           Email
         </label>
@@ -78,7 +89,7 @@ function LoginPage() {
           id="loginEmail"
           onChange={(event) => setCredentials({ ...credentials, email: event.target.value })}
           required
-          type="email"
+          type="text"
           value={credentials.email}
         />
 
@@ -98,6 +109,11 @@ function LoginPage() {
           {isLoginLoading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
+
+      <div className="demo-hint">
+        <span>Acesso de demonstracao disponivel</span>
+        <strong>admin@.com / 1234</strong>
+      </div>
 
       <button
         className="btn btn-outline-dark w-100 mt-3"
