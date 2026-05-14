@@ -6,7 +6,7 @@ O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadao
 
 Stack utilizada:
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
-- Graficos: Recharts
+- Graficos e icones: Recharts, Lucide React
 - Backend: Spring Boot, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
 - Banco de dados: H2 local inicialmente
 - IDE alvo: VS Code
@@ -18,6 +18,7 @@ Arquitetura:
 - Banco H2 em memoria para desenvolvimento local
 - Fluxos de autenticacao preparados em `/api/auth`
 - Dashboard inicial preparado com dados mockados e arquitetura futura de integracao
+- Camada visual SaaS com tema reutilizavel, sidebar e identidade propria
 
 ## 2. Checklist Geral do Projeto
 
@@ -41,6 +42,12 @@ Frontend:
 - [x] Protecao inicial de rota para `/dashboard`
 - [x] Dashboard provisório de solicitacoes
 - [x] Cards metricos e grafico de barras
+- [x] Fonte Inter Tight aplicada globalmente
+- [x] Logo SVG minimalista criada
+- [x] Sidebar vertical SaaS criada
+- [x] Modo demonstracao no login
+- [x] Dashboard compactado em estilo SaaS
+- [x] Tokens de tema em CSS
 - [ ] Login completo com JWT
 - [/] Dashboard
 - [ ] Telas de solicitacoes
@@ -126,11 +133,15 @@ Implementadas:
 - Entrada anonima com role `VISITOR`
 - Tela `/cadastro` com card institucional, loading e feedback de erro
 - Tela `/login` minimalista com botoes `Entrar`, `Criar Conta` e `Entrar Anonimamente`
+- Modo `Entrar em Demonstracao` com sessao local mockada
 - Redirecionamento automatico de `/` para `/login`
 - Dashboard inicial em `/dashboard`
 - Cards metricos mockados
 - Grafico de barras por status com Recharts
 - Lista provisoria de solicitacoes com progresso
+- Sidebar vertical com navegacao SaaS
+- Identidade visual SVG do Portal do Cidadao
+- Tema global com Inter Tight e tokens CSS
 - Estrutura inicial de entidade e repository para solicitacoes
 
 Em desenvolvimento:
@@ -186,7 +197,8 @@ Fluxo esperado:
 Botao:
 - Texto: `Entrar Anonimamente`
 - Local: `/login`
-- Endpoint: `POST /api/auth/visitor`
+- Endpoint principal: `POST /api/auth/anonymous`
+- Endpoint legado: `POST /api/auth/visitor`
 
 Regras:
 - Cria usuario temporario com role `VISITOR`.
@@ -220,6 +232,8 @@ Campos persistidos:
 - `notificationsEnabled`
 - `acceptedTerms`
 - `temporary`
+- `active`
+- `lastLogin`
 - `createdAt`
 
 Constraints e regras:
@@ -279,9 +293,13 @@ Objetivo:
 
 Componentes:
 - `DashboardLayout`
+- `Sidebar`
+- `PortalLogo`
+- `DashboardHeader`
 - `MetricCard`
 - `RequestsStatusBarChart`
 - `RequestList`
+- `WidgetPlaceholder`
 - `DashboardPage`
 
 Dados:
@@ -303,12 +321,102 @@ Solicitacoes:
 - Lista provisoria com titulo, status, data, categoria e progresso.
 - Preparada para filtros, busca, paginacao e integracao com API.
 
-## 10. Navigation Flow
+## 10. UI/UX Improvements
+
+Direcao visual:
+- Experiencia SaaS moderna, institucional e minimalista.
+- Inspiracao em Grafana, Notion, Linear e dashboards operacionais.
+- Paleta baseada em cinza escuro, cinza medio, branco e bordas discretas.
+- Cards mais compactos, com menor padding e melhor aproveitamento de tela.
+- Hover e foco suavizados para sidebar, botoes e inputs.
+
+Tipografia:
+- Fonte global: `Inter Tight`, com fallback para `Inter` e fontes do sistema.
+- Aplicada em login, dashboard, navbar lateral, formularios, graficos e cards.
+
+Identidade:
+- Logo SVG minimalista em `PortalLogo`.
+- Favicon SVG embutido em `frontend/index.html`.
+- Marca aplicada no login e sidebar.
+
+## 11. SaaS Dashboard Structure
+
+Estrutura:
+- Sidebar lateral fixa.
+- Conteudo central responsivo.
+- Header superior com saudacao e busca visual.
+- Grid de cards metricos compactos.
+- Area de graficos e widgets.
+- Lista de solicitacoes com status, prioridade, categoria, data e andamento.
+
+Organizacao frontend:
+- `frontend/src/components/branding`
+- `frontend/src/components/sidebar`
+- `frontend/src/components/dashboard`
+- `frontend/src/charts`
+- `frontend/src/layouts`
+- `frontend/src/styles/theme.css`
+
+## 12. Sidebar Navigation
+
+Menu principal:
+- Dashboard
+- Minhas Solicitacoes
+- Nova Solicitacao
+- Historico
+
+Menu secundario:
+- Perfil
+- Configuracoes
+
+Experiencia:
+- Item ativo destacado.
+- Hover suave com deslocamento discreto.
+- Icones via Lucide React.
+- Rodape com informacao do usuario/sessao.
+- Estrutura preparada para recolhimento futuro.
+
+## 13. Theme System
+
+Arquivos:
+- `frontend/src/styles/theme.css`: tokens de cor, fonte, sombra, raio e largura da sidebar.
+- `frontend/src/styles/global.css`: aplicacao dos tokens nos componentes.
+
+Tokens principais:
+- `--font-sans`
+- `--color-page`
+- `--color-surface`
+- `--color-border`
+- `--color-text`
+- `--color-muted`
+- `--color-dark`
+- `--shadow-soft`
+- `--radius-md`
+- `--sidebar-width`
+
+## 14. Demo Access
+
+Botao:
+- Texto: `Entrar em Demonstracao`
+- Local: `/login`
+
+Fluxo:
+1. Usuario clica em `Entrar em Demonstracao`.
+2. Frontend cria sessao local mockada em `localStorage`.
+3. Sessao usa role `VISITOR`, usuario `Cidadao Demo` e token `demo-local-session`.
+4. Usuario e redirecionado para `/dashboard`.
+
+Regras:
+- Nao remove login real.
+- Nao altera endpoints backend.
+- Serve apenas para acelerar testes de UI e apresentacao visual.
+
+## 15. Navigation Flow
 
 Fluxo publico:
 1. Usuario acessa `/`.
 2. React Router redireciona para `/login`.
-3. Usuario pode entrar com credenciais, criar conta ou entrar anonimamente.
+3. Usuario pode entrar com credenciais, criar conta, entrar anonimamente ou usar modo demonstracao.
 4. Login e acesso anonimo gravam sessao temporaria no `localStorage`.
 5. Usuario autenticado ou visitante e redirecionado para `/dashboard`.
 
@@ -319,17 +427,17 @@ Protecao inicial:
 Fallback:
 - Rotas inexistentes continuam indo para `NotFoundPage`.
 
-## 11. Route Structure
+## 16. Route Structure
 
 Rotas frontend:
 - `/`: redireciona para `/login`
-- `/login`: tela de login e acesso anonimo
+- `/login`: tela de login, acesso anonimo e modo demonstracao
 - `/cadastro`: tela de cadastro
 - `/dashboard`: dashboard inicial protegido
 - `/home`: pagina inicial antiga preservada
 - `*`: pagina 404
 
-## 12. Historico Tecnico
+## 17. Historico Tecnico
 
 2026-05-14:
 - Criada estrutura inicial do monorepo.
@@ -373,8 +481,18 @@ Rotas frontend:
 - Validado frontend com `npm run lint`.
 - Validado build de producao do frontend com `npm run build`; houve aviso de chunk maior que 500 kB apos adicionar Recharts.
 - Nova tentativa de validacao backend com `mvn test` falhou porque `mvn` segue indisponivel no PATH local.
+- Adicionado Lucide React para iconografia da interface.
+- Criado `PortalLogo` com identidade SVG minimalista e favicon SVG.
+- Criado `theme.css` com tokens globais de tema.
+- Aplicada fonte `Inter Tight` globalmente.
+- Adicionado modo `Entrar em Demonstracao` com sessao local mockada.
+- Criada sidebar vertical em `components/sidebar`.
+- Dashboard reorganizado em estrutura SaaS com sidebar, header, cards compactos, grafico refinado e widget placeholder.
+- Lista de solicitacoes recebeu status visual, prioridade e layout mais compacto.
+- Validado frontend com `npm run lint`.
+- Validado build de producao do frontend com `npm run build`; permanece aviso de chunk maior que 500 kB por dependencias visuais.
 
-## 13. Estrutura Atual do Projeto
+## 18. Estrutura Atual do Projeto
 
 ```text
 portal-do-cidadao/
@@ -396,7 +514,9 @@ portal-do-cidadao/
 |   |-- src/
 |   |   |-- components/
 |   |   |   `-- auth/
+|   |   |   `-- branding/
 |   |   |   `-- dashboard/
+|   |   |   `-- sidebar/
 |   |   |-- charts/
 |   |   |-- hooks/
 |   |   |   `-- auth/
@@ -409,6 +529,8 @@ portal-do-cidadao/
 |   |   |   `-- auth/
 |   |   |   `-- dashboard/
 |   |   `-- styles/
+|   |       |-- global.css
+|   |       `-- theme.css
 |   |-- index.html
 |   `-- package.json
 |-- agents.md
@@ -426,7 +548,9 @@ Responsabilidades:
 - `backend/repository`: acesso a dados
 - `backend/service`: regras de negocio
 - `frontend/components/auth`: componentes reutilizaveis de autenticacao
+- `frontend/components/branding`: identidade visual e logo
 - `frontend/components/dashboard`: cards e widgets do dashboard
+- `frontend/components/sidebar`: navegacao lateral
 - `frontend/charts`: graficos reutilizaveis
 - `frontend/hooks/auth`: hooks de formulario e estado de auth
 - `frontend/layouts`: layouts de paginas autenticadas
@@ -435,9 +559,9 @@ Responsabilidades:
 - `frontend/routes`: configuracao de rotas
 - `frontend/services/auth`: chamadas HTTP do modulo auth
 - `frontend/services/dashboard`: dados mockados e futura integracao dashboard
-- `frontend/styles`: estilos globais
+- `frontend/styles`: tema, tokens e estilos globais
 
-## 14. Padroes do Projeto
+## 19. Padroes do Projeto
 
 Convencoes de codigo:
 - Frontend em JavaScript com componentes funcionais React
@@ -452,7 +576,9 @@ Padrao de commits:
 Organizacao de componentes:
 - Componentes reutilizaveis em `frontend/src/components`
 - Componentes de autenticacao em `frontend/src/components/auth`
+- Componentes de marca em `frontend/src/components/branding`
 - Componentes de dashboard em `frontend/src/components/dashboard`
+- Componentes de sidebar em `frontend/src/components/sidebar`
 - Graficos em `frontend/src/charts`
 - Layouts compartilhados em `frontend/src/layouts`
 - Paginas em `frontend/src/pages`
@@ -484,7 +610,7 @@ Tratamento de erros:
 - Frontend centraliza cliente HTTP em `services/api.js`
 - Erros de API devem ser tratados de forma global antes de regras especificas por tela
 
-## 15. Ambiente e Configuracao
+## 20. Ambiente e Configuracao
 
 Como iniciar frontend:
 ```bash
@@ -518,14 +644,24 @@ Credenciais locais:
 - H2 usa usuario `sa` sem senha em ambiente local.
 - Usuarios reais podem ser criados por `/cadastro`.
 - Visitantes temporarios podem ser criados por `/login` usando `Entrar Anonimamente`.
+- Usuarios de demonstracao podem acessar `/dashboard` localmente por `Entrar em Demonstracao`.
 
-## 16. Proximos Passos
+## 21. Proximos Passos
 
 Dashboard:
 - Criar endpoint real para resumo de solicitacoes.
 - Substituir mocks por Axios em `dashboardService`.
 - Adicionar filtros, busca e paginacao.
 - Avaliar code splitting para reduzir aviso de chunk do Recharts.
+- Tornar itens da sidebar navegaveis para modulos reais.
+- Adicionar estados vazios e skeleton loading.
+
+Roadmap UI:
+- Criar sistema de componentes `ui/` para Button, Input, Badge e Card.
+- Adicionar tema claro/escuro configuravel.
+- Evoluir responsividade mobile com sidebar recolhivel.
+- Criar telas reais para Nova Solicitacao, Historico, Perfil e Configuracoes.
+- Adicionar line chart e pie chart reais quando houver endpoint de metricas.
 
 Auth:
 - Implementar JWT real e expiracao.
@@ -544,11 +680,12 @@ Riscos tecnicos:
 - Backend ainda nao foi compilado localmente por ausencia de Maven no PATH.
 - Protecao frontend atual usa token temporario no `localStorage`, suficiente apenas para prototipo.
 - Bundle frontend passou a emitir aviso de tamanho apos Recharts.
+- Importacao da fonte usa Google Fonts; em ambiente offline deve ser avaliado empacotamento local.
 
-## 17. Controle de Branches
+## 22. Controle de Branches
 
 Branch atual:
-- `feature/auth-module` durante o refinamento de auth e dashboard inicial.
+- `feature/auth-module` durante o refinamento de auth, dashboard inicial e UI SaaS.
 
 Branch alvo:
 - `develop`
@@ -556,6 +693,7 @@ Branch alvo:
 Features em andamento:
 - `feature/authentication`: cadastro completo, persistencia de usuario e visitante anonimo.
 - `feature/auth-module`: refinamento visual do login, persistencia de acessos, dashboard inicial e estrutura requests.
+- UI SaaS foi mantida em `feature/auth-module` por continuidade do fluxo ativo.
 
 Merges realizados:
 - Nenhum merge funcional realizado ate esta atualizacao documental. Merge para `develop` deve ocorrer apos validacao local estavel.
@@ -569,7 +707,7 @@ Status da main:
 Releases realizadas:
 - Nenhuma release realizada.
 
-## 18. Historico de Commits
+## 23. Historico de Commits
 
 Observacao: esta secao registra commits ate a ultima atualizacao documental concluida. O commit que altera esta propria secao pode aparecer apenas na proxima manutencao do `agents.md`.
 
@@ -589,3 +727,8 @@ Observacao: esta secao registra commits ate a ultima atualizacao documental conc
 - `ef52729` - `feat(auth): refine login interface` - 2026-05-14 - Codex
 - `55c8e8b` - `feat(routes): configure root redirect to login` - 2026-05-14 - Codex
 - `de1ef2d` - `feat(dashboard): create provisional requests dashboard` - 2026-05-14 - Codex
+- `1603c4b` - `docs(project): update agents.md dashboard structure` - 2026-05-14 - Codex
+- `2215631` - `feat(branding): create portal logo identity` - 2026-05-14 - Codex
+- `04253e2` - `feat(demo): add demo access login` - 2026-05-14 - Codex
+- `9b05f4d` - `feat(sidebar): add vertical navigation menu` - 2026-05-14 - Codex
+- `045d42f` - `refactor(dashboard): optimize dashboard cards` - 2026-05-14 - Codex
