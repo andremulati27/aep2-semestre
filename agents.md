@@ -67,7 +67,7 @@ Banco de dados:
 - [ ] Migrations
 
 Autenticacao:
-- [/] Login
+- [x] Login basico
 - [x] Cadastro
 - [ ] JWT
 - [x] Perfis de acesso iniciais
@@ -105,12 +105,13 @@ Implementadas:
 - Persistencia de usuario no H2
 - Verificacao de duplicidade de email e CPF
 - Criptografia de senha com BCrypt
+- Login basico por email e senha
 - Entrada anonima com role `VISITOR`
 - Tela `/cadastro` com card institucional, loading e feedback de erro
 - Tela `/login` com botao `Entrar Anonimamente`
 
 Em desenvolvimento:
-- Login real com credenciais e evolucao para JWT
+- Evolucao do login para JWT
 - Protecao de rotas e autorizacao por perfil
 - Contrato REST de solicitacoes
 
@@ -248,9 +249,11 @@ Formato de resposta:
 - Configurado `BCryptPasswordEncoder`.
 - Criado fluxo visitante com usuario temporario e role `VISITOR`.
 - Criada tela `/cadastro` com formulario completo, mascaras, loading e feedback visual.
-- Criada tela `/login` com acao `Entrar Anonimamente`.
+- Criada tela `/login` com login basico e acao `Entrar Anonimamente`.
 - Validado frontend com `npm run lint`.
 - Validado build de producao do frontend com `npm run build`.
+- Revalidado frontend com `npm run lint` apos ativacao do login.
+- Revalidado build de producao do frontend com `npm run build` apos ativacao do login.
 - Tentativa de validacao backend com `mvn test` falhou porque `mvn` nao esta disponivel no PATH local.
 
 ## 9. Estrutura Atual do Projeto
@@ -417,3 +420,5 @@ Observacao: esta secao registra commits ate a ultima atualizacao documental conc
 - `35e6041` - `feat(user): add cpf and phone persistence` - 2026-05-14 - Codex
 - `21d5607` - `feat(visitor): implement anonymous access flow` - 2026-05-14 - Codex
 - `2c6ed51` - `feat(frontend): add auth cards and validations` - 2026-05-14 - Codex
+- `0d386a2` - `docs(project): update agents.md auth flow` - 2026-05-14 - Codex
+- `a8848a1` - `feat(auth): create complete registration form` - 2026-05-14 - Codex
