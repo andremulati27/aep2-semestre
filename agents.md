@@ -2,7 +2,7 @@
 
 ## 1. Visao Geral do Projeto
 
-O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadaos poderao abrir solicitacoes, acompanhar status, visualizar historico, editar perfil e receber atualizacoes. Administradores poderao gerenciar solicitacoes, atualizar status, visualizar dashboards e gerenciar usuarios.
+O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadaos poderao abrir solicitacoes, acompanhar status, visualizar historico, editar perfil e receber atualizacoes. Administradores poderao gerenciar solicitacoes, atualizar status, visualizar dashboards e gerenciar usuarios. Visitantes poderao acessar a experiencia publica basica sem criacao formal de conta.
 
 Stack utilizada:
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
@@ -15,12 +15,7 @@ Arquitetura:
 - Frontend SPA organizado por paginas, componentes, servicos, hooks e rotas
 - Backend REST em camadas: controller, service, repository, dto, entity, exception e config
 - Banco H2 em memoria para desenvolvimento local
-
-Estrutura das pastas:
-- `frontend/`: aplicacao React com Vite
-- `backend/`: API Spring Boot
-- `agents.md`: centro de gestao tecnica do projeto
-- `README.md`: instrucoes gerais de uso
+- Fluxos de autenticacao preparados em `/api/auth`
 
 ## 2. Checklist Geral do Projeto
 
@@ -32,8 +27,14 @@ Frontend:
 - [x] ESLint configurado
 - [x] Prettier configurado
 - [x] Alias `@` configurado
-- [/] Estrutura base de paginas
-- [ ] Fluxos de autenticacao
+- [x] Estrutura base de paginas
+- [/] Fluxos de autenticacao
+- [x] Tela completa de cadastro
+- [x] Card visual moderno para auth
+- [x] Validacoes frontend de cadastro
+- [x] Mascaras de CPF e telefone
+- [x] Fluxo de entrada anonima
+- [ ] Login completo com JWT
 - [ ] Dashboard
 - [ ] Telas de solicitacoes
 
@@ -49,6 +50,11 @@ Backend:
 - [x] Arquitetura de pacotes criada
 - [x] CORS inicial configurado
 - [x] Tratamento global de erros inicial
+- [x] Entidade `UserEntity` criada
+- [x] Persistencia de CPF, telefone, nascimento, aceite e notificacoes
+- [x] BCrypt configurado
+- [x] Endpoints auth iniciais
+- [x] Role `VISITOR`
 - [ ] Autenticacao JWT
 - [ ] Regras de negocio de solicitacoes
 
@@ -56,33 +62,34 @@ Banco de dados:
 - [x] H2 configurado
 - [x] Console H2 habilitado
 - [x] Credenciais locais documentadas
+- [/] Modelo fisico inicial de usuario
 - [ ] Modelo fisico definitivo
 - [ ] Migrations
 
 Autenticacao:
-- [ ] Login
-- [ ] Cadastro
+- [/] Login
+- [x] Cadastro
 - [ ] JWT
-- [ ] Perfis de acesso
-- [ ] Protecao de rotas
+- [x] Perfis de acesso iniciais
+- [x] Acesso visitante
+- [ ] Protecao de rotas autenticadas
 
 Infraestrutura:
 - [x] Monorepo organizado
 - [x] `.gitignore` configurado
 - [x] Git Flow inicial em `develop`
+- [x] Branch `feature/authentication` criada
 - [ ] Pipeline CI
 - [ ] Docker
-
-Deploy:
-- [ ] Estrategia de deploy
-- [ ] Ambientes de homologacao e producao
-- [ ] Release v1.0.0
 
 Documentacao:
 - [x] `agents.md` criado
 - [x] `README.md` criado
 - [x] Padroes iniciais documentados
-- [ ] Documentacao da API
+- [x] Fluxo de cadastro documentado
+- [x] Fluxo visitante documentado
+- [x] Estrutura de usuario documentada
+- [ ] Documentacao OpenAPI da API
 
 ## 3. Funcionalidades
 
@@ -94,16 +101,21 @@ Implementadas:
 - Configuracao inicial de CORS
 - Tratamento global inicial de erros no backend
 - Service Axios base no frontend
+- Cadastro completo de usuario com validacoes
+- Persistencia de usuario no H2
+- Verificacao de duplicidade de email e CPF
+- Criptografia de senha com BCrypt
+- Entrada anonima com role `VISITOR`
+- Tela `/cadastro` com card institucional, loading e feedback de erro
+- Tela `/login` com botao `Entrar Anonimamente`
 
 Em desenvolvimento:
-- Estrutura base de paginas do frontend
-- Contrato REST inicial da API
+- Login real com credenciais e evolucao para JWT
+- Protecao de rotas e autorizacao por perfil
+- Contrato REST de solicitacoes
 
 Pendentes:
-- Login
-- Cadastro
 - JWT
-- Perfis de acesso
 - Criacao de solicitacoes
 - Listagem de solicitacoes
 - Detalhamento de solicitacoes
@@ -114,7 +126,104 @@ Pendentes:
 - Gestao de categorias
 - Gestao de status
 
-## 4. Historico Tecnico
+## 4. Fluxo de Cadastro
+
+Tela:
+- Rota frontend: `/cadastro`
+- Componentes: `AuthCard` e `RegisterForm`
+- Organizacao: `frontend/src/components/auth`, `frontend/src/pages/auth`, `frontend/src/hooks/auth`, `frontend/src/services/auth`
+- Tema visual: cinza escuro, cinza claro e branco, com card centralizado e responsivo
+
+Campos obrigatorios:
+- `fullName`: nome completo
+- `email`: email valido
+- `cpf`: CPF valido com mascara no frontend e validacao no backend
+- `phone`: telefone com DDD
+- `birthDate`: data de nascimento passada
+- `password`: senha minima de 8 caracteres
+- `confirmPassword`: confirmacao obrigatoria
+- `acceptedTerms`: aceite obrigatorio dos termos
+
+Campo opcional:
+- `notificationsEnabled`: aceite para notificacoes
+
+Fluxo esperado:
+1. Usuario acessa `/cadastro`.
+2. Frontend aplica mascaras e validacoes locais.
+3. Frontend envia `POST /api/auth/register`.
+4. Backend valida DTO, CPF, senha, duplicidade de email e duplicidade de CPF.
+5. Backend persiste `UserEntity` no H2 com senha criptografada via BCrypt.
+6. API retorna `ApiResponse<AuthResponse>`.
+7. Frontend redireciona para `/login` com mensagem de sucesso.
+
+## 5. Fluxo Visitante
+
+Botao:
+- Texto: `Entrar Anonimamente`
+- Local: `/login`
+- Endpoint: `POST /api/auth/visitor`
+
+Regras:
+- Cria usuario temporario com role `VISITOR`.
+- Possui sessao temporaria representada pelo retorno `AuthResponse`.
+- Pode navegar pelo sistema e usar funcionalidades publicas.
+- Pode futuramente abrir solicitacoes publicas quando o modulo de solicitacoes existir.
+- Nao possui acesso administrativo.
+- Nao pode gerenciar usuarios, categorias, status, dashboards administrativos ou dados sensiveis.
+
+Preparacao futura:
+- Conversao visitante para usuario real.
+- Vinculo opcional de solicitacoes anonimas a uma conta criada depois.
+- Upgrade de conta preservando historico permitido.
+
+## 6. Estrutura de Usuario
+
+Entidade:
+- Classe: `UserEntity`
+- Tabela: `users`
+- Repository: `UserRepository`
+
+Campos persistidos:
+- `id`
+- `fullName`
+- `email`
+- `cpf`
+- `phone`
+- `birthDate`
+- `passwordHash`
+- `role`
+- `notificationsEnabled`
+- `acceptedTerms`
+- `temporary`
+- `createdAt`
+
+Constraints e regras:
+- `email` unico por `uk_users_email`
+- `cpf` unico por `uk_users_cpf`
+- Campos principais `nullable=false`
+- `passwordHash` nunca retorna ao frontend
+- Role persistida como string
+
+Roles:
+- `ADMIN`: acesso administrativo futuro, dashboards, gestao de usuarios e atualizacao de status.
+- `CITIZEN`: acesso de cidadao autenticado, abertura e acompanhamento de solicitacoes.
+- `VISITOR`: acesso publico limitado, sem privilegios administrativos e sem operacoes sensiveis.
+
+## 7. Endpoints Auth
+
+Base path: `/api/auth`
+
+Endpoints:
+- `POST /api/auth/register`: cria conta real de cidadao.
+- `POST /api/auth/login`: valida credenciais e retorna `AuthResponse`; fluxo ainda sera evoluido para JWT.
+- `POST /api/auth/visitor`: cria sessao temporaria de visitante.
+
+Formato de resposta:
+- Envelope padrao `ApiResponse<T>` com `success`, `message` e `data`.
+- Erros de validacao retornam `success=false` com mensagens objetivas.
+- Erros de negocio usam `BusinessException`.
+
+## 8. Historico Tecnico
 
 2026-05-14:
 - Criada estrutura inicial do monorepo.
@@ -131,109 +240,72 @@ Pendentes:
 - Validado frontend com `npm run lint`.
 - Validado build de producao do frontend com `npm run build`.
 - Decisao arquitetural: manter frontend e backend separados em monorepo, com comunicacao REST via `/api`.
+- Criada branch `feature/authentication` a partir de `develop`.
+- Criada `UserEntity` com CPF, telefone, data de nascimento, aceite de termos e notificacoes.
+- Criado `UserRole` com `CITIZEN`, `ADMIN` e `VISITOR`.
+- Criados DTOs `RegisterRequest`, `LoginRequest` e `AuthResponse`.
+- Criados endpoints `/api/auth/register`, `/api/auth/login` e `/api/auth/visitor`.
+- Configurado `BCryptPasswordEncoder`.
+- Criado fluxo visitante com usuario temporario e role `VISITOR`.
+- Criada tela `/cadastro` com formulario completo, mascaras, loading e feedback visual.
+- Criada tela `/login` com acao `Entrar Anonimamente`.
+- Validado frontend com `npm run lint`.
+- Validado build de producao do frontend com `npm run build`.
+- Tentativa de validacao backend com `mvn test` falhou porque `mvn` nao esta disponivel no PATH local.
 
-Arquivos criados:
-
-- `.gitignore`
-- `README.md`
-- `agents.md`
-- `frontend/package.json`
-- `frontend/package-lock.json`
-- `frontend/index.html`
-- `frontend/vite.config.js`
-- `frontend/eslint.config.js`
-- `frontend/.prettierrc`
-- `frontend/.env.example`
-- `frontend/src/main.jsx`
-- `frontend/src/App.jsx`
-- `frontend/src/routes/AppRoutes.jsx`
-- `frontend/src/pages/HomePage.jsx`
-- `frontend/src/pages/NotFoundPage.jsx`
-- `frontend/src/services/api.js`
-- `frontend/src/styles/global.css`
-- `backend/pom.xml`
-- `backend/src/main/java/br/com/portaldocidadao/PortalDoCidadaoApplication.java`
-- `backend/src/main/java/br/com/portaldocidadao/config/CorsConfig.java`
-- `backend/src/main/java/br/com/portaldocidadao/config/SecurityConfig.java`
-- `backend/src/main/java/br/com/portaldocidadao/controller/HealthController.java`
-- `backend/src/main/java/br/com/portaldocidadao/dto/ApiResponse.java`
-- `backend/src/main/java/br/com/portaldocidadao/exception/GlobalExceptionHandler.java`
-- `backend/src/main/resources/application.yml`
-
-Dependencias adicionadas:
-- Frontend: `@vitejs/plugin-react`, `vite`, `react`, `react-dom`, `react-router-dom`, `axios`, `bootstrap`, `eslint`, `@eslint/js`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals`, `prettier`
-- Backend: Spring Boot Starter Web, Data JPA, Security, Validation, H2, Lombok, Spring Boot Starter Test, Spring Security Test
-
-## 5. Proximos Passos
-
-Tarefas prioritarias:
-- Instalar dependencias do frontend com `npm install`
-- Instalar Java 21 e Maven no ambiente local
-- Validar inicializacao do frontend com `npm run dev`
-- Validar inicializacao do backend com `mvn spring-boot:run`
-- Criar branch `feature/authentication` a partir de `develop`
-- Implementar autenticao JWT e perfis de acesso
-
-Melhorias futuras:
-- Adicionar Docker Compose
-- Adicionar migrations com Flyway ou Liquibase
-- Adicionar OpenAPI/Swagger
-- Adicionar pipeline CI
-
-Pendencias:
-- Java e Maven nao estao disponiveis no PATH local no momento da criacao inicial.
-- Dependencias npm instaladas e lockfile gerado.
-- Testes automatizados do backend ainda nao foram executados por ausencia de Java/Maven no PATH.
-- Frontend validado com `npm run lint` e `npm run build`.
-
-## 6. Estrutura Atual do Projeto
+## 9. Estrutura Atual do Projeto
 
 ```text
 portal-do-cidadao/
-├── backend/
-│   ├── pom.xml
-│   └── src/
-│       └── main/
-│           ├── java/br/com/portaldocidadao/
-│           │   ├── config/
-│           │   ├── controller/
-│           │   ├── dto/
-│           │   ├── entity/
-│           │   ├── exception/
-│           │   ├── repository/
-│           │   ├── service/
-│           │   └── PortalDoCidadaoApplication.java
-│           └── resources/application.yml
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   └── styles/
-│   ├── index.html
-│   └── package.json
-├── agents.md
-└── README.md
+|-- backend/
+|   |-- pom.xml
+|   `-- src/main/
+|       |-- java/br/com/portaldocidadao/
+|       |   |-- config/
+|       |   |-- controller/
+|       |   |-- dto/
+|       |   |   `-- auth/
+|       |   |-- entity/
+|       |   |-- exception/
+|       |   |-- repository/
+|       |   |-- service/
+|       |   `-- PortalDoCidadaoApplication.java
+|       `-- resources/application.yml
+|-- frontend/
+|   |-- src/
+|   |   |-- components/
+|   |   |   `-- auth/
+|   |   |-- hooks/
+|   |   |   `-- auth/
+|   |   |-- pages/
+|   |   |   `-- auth/
+|   |   |-- routes/
+|   |   |-- services/
+|   |   |   `-- auth/
+|   |   `-- styles/
+|   |-- index.html
+|   `-- package.json
+|-- agents.md
+`-- README.md
 ```
 
 Responsabilidades:
 - `backend/config`: configuracoes transversais de CORS, security e infraestrutura
 - `backend/controller`: endpoints REST
 - `backend/dto`: contratos de entrada e saida da API
+- `backend/dto/auth`: contratos do modulo de autenticacao
 - `backend/entity`: entidades JPA
 - `backend/exception`: tratamento de erros
 - `backend/repository`: acesso a dados
 - `backend/service`: regras de negocio
-- `frontend/components`: componentes reutilizaveis
-- `frontend/hooks`: hooks reutilizaveis
-- `frontend/pages`: paginas roteadas
+- `frontend/components/auth`: componentes reutilizaveis de autenticacao
+- `frontend/hooks/auth`: hooks de formulario e estado de auth
+- `frontend/pages/auth`: paginas roteadas de auth
 - `frontend/routes`: configuracao de rotas
-- `frontend/services`: clientes HTTP e integracoes
+- `frontend/services/auth`: chamadas HTTP do modulo auth
 - `frontend/styles`: estilos globais
 
-## 7. Padroes do Projeto
+## 10. Padroes do Projeto
 
 Convencoes de codigo:
 - Frontend em JavaScript com componentes funcionais React
@@ -247,13 +319,17 @@ Padrao de commits:
 
 Organizacao de componentes:
 - Componentes reutilizaveis em `frontend/src/components`
+- Componentes de autenticacao em `frontend/src/components/auth`
 - Paginas em `frontend/src/pages`
+- Paginas de autenticacao em `frontend/src/pages/auth`
 - Rotas centralizadas em `frontend/src/routes/AppRoutes.jsx`
 - Services HTTP em `frontend/src/services`
+- Services de autenticacao em `frontend/src/services/auth`
 
 Padrao REST:
 - Base path da API: `/api`
 - Recursos no plural quando houver dominio definido
+- Auth centralizado em `/api/auth`
 - Verbos HTTP conforme acao: GET, POST, PUT/PATCH e DELETE
 - Responses JSON padronizadas
 
@@ -271,7 +347,7 @@ Tratamento de erros:
 - Frontend centraliza cliente HTTP em `services/api.js`
 - Erros de API devem ser tratados de forma global antes de regras especificas por tela
 
-## 8. Ambiente e Configuracao
+## 11. Ambiente e Configuracao
 
 Como iniciar frontend:
 ```bash
@@ -301,22 +377,27 @@ Banco de dados:
 - Senha: vazia
 
 Credenciais locais:
-- Ainda nao ha usuarios da aplicacao criados.
+- Ainda nao ha usuarios administrativos da aplicacao criados.
 - H2 usa usuario `sa` sem senha em ambiente local.
+- Usuarios reais podem ser criados por `/cadastro`.
+- Visitantes temporarios podem ser criados por `/login` usando `Entrar Anonimamente`.
 
-## 9. Controle de Branches
+## 12. Controle de Branches
 
 Branch atual:
+- `feature/authentication` durante a implementacao do modulo auth.
+
+Branch alvo:
 - `develop`
 
 Features em andamento:
-- Nenhuma feature funcional iniciada. Infraestrutura base em criacao.
+- `feature/authentication`: cadastro completo, persistencia de usuario e visitante anonimo.
 
 Merges realizados:
-- Nenhum merge realizado.
+- Nenhum merge funcional realizado ate esta atualizacao documental. Merge para `develop` deve ocorrer apos validacao local estavel.
 
 Status da develop:
-- Branch de desenvolvimento criada e usada para a configuracao inicial. Contem os commits iniciais de infraestrutura e documentacao.
+- Branch de desenvolvimento criada e usada para a configuracao inicial.
 
 Status da main:
 - Branch criada a partir do commit inicial de infraestrutura. Esta atras da `develop` ate a proxima homologacao.
@@ -324,10 +405,15 @@ Status da main:
 Releases realizadas:
 - Nenhuma release realizada.
 
-## 10. Historico de Commits
+## 13. Historico de Commits
 
 Observacao: esta secao registra commits ate a ultima atualizacao documental concluida. O commit que altera esta propria secao pode aparecer apenas na proxima manutencao do `agents.md`.
 
 - `9d7e889` - `chore(project): scaffold portal infrastructure` - 2026-05-14 - Codex
 - `758d2f5` - `docs(project): document initial governance` - 2026-05-14 - Codex
 - `cfccdb3` - `docs(project): update technical history` - 2026-05-14 - Codex
+- `91b9933` - `docs(project): clarify commit tracking` - 2026-05-14 - Codex
+- `fe50678` - `initial commit` - 2026-05-14 - Codex
+- `35e6041` - `feat(user): add cpf and phone persistence` - 2026-05-14 - Codex
+- `21d5607` - `feat(visitor): implement anonymous access flow` - 2026-05-14 - Codex
+- `2c6ed51` - `feat(frontend): add auth cards and validations` - 2026-05-14 - Codex
