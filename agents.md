@@ -133,6 +133,7 @@ Pendentes:
 - Decisao arquitetural: manter frontend e backend separados em monorepo, com comunicacao REST via `/api`.
 
 Arquivos criados:
+
 - `.gitignore`
 - `README.md`
 - `agents.md`
