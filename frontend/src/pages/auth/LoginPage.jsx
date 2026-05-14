@@ -1,13 +1,31 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import AuthCard from '@/components/auth/AuthCard.jsx';
-import { createVisitorSession } from '@/services/auth/authService.js';
+import { createVisitorSession, loginUser } from '@/services/auth/authService.js';
 
 function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [credentials, setCredentials] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
+  const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [isVisitorLoading, setIsVisitorLoading] = useState(false);
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError('');
+    setIsLoginLoading(true);
+
+    try {
+      const response = await loginUser(credentials);
+      localStorage.setItem('portal.auth', JSON.stringify(response.data));
+      navigate('/', { state: { message: 'Login realizado com sucesso.' } });
+    } catch (requestError) {
+      setError(requestError.response?.data?.message ?? 'Email ou senha invalidos.');
+    } finally {
+      setIsLoginLoading(false);
+    }
+  };
 
   const handleVisitorAccess = async () => {
     setError('');
@@ -33,21 +51,35 @@ function LoginPage() {
       {location.state?.message && <div className="alert alert-success">{location.state.message}</div>}
       {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="auth-login-placeholder">
+      <form className="auth-login-placeholder" onSubmit={handleLogin}>
         <label className="form-label" htmlFor="loginEmail">
           Email
         </label>
-        <input className="form-control" disabled id="loginEmail" placeholder="Login sera ativado no fluxo JWT" />
+        <input
+          className="form-control"
+          id="loginEmail"
+          onChange={(event) => setCredentials({ ...credentials, email: event.target.value })}
+          required
+          type="email"
+          value={credentials.email}
+        />
 
         <label className="form-label mt-3" htmlFor="loginPassword">
           Senha
         </label>
-        <input className="form-control" disabled id="loginPassword" placeholder="********" type="password" />
+        <input
+          className="form-control"
+          id="loginPassword"
+          onChange={(event) => setCredentials({ ...credentials, password: event.target.value })}
+          required
+          type="password"
+          value={credentials.password}
+        />
 
-        <button className="btn btn-secondary w-100 mt-4" disabled type="button">
-          Entrar
+        <button className="btn btn-dark w-100 mt-4" disabled={isLoginLoading} type="submit">
+          {isLoginLoading ? 'Entrando...' : 'Entrar'}
         </button>
-      </div>
+      </form>
 
       <button
         className="btn btn-outline-dark w-100 mt-3"
