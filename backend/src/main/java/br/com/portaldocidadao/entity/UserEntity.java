@@ -69,5 +69,10 @@ public class UserEntity {
     private boolean temporary;
 
     @Column(nullable = false)
+    private boolean active;
+
+    private LocalDateTime lastLogin;
+
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 }

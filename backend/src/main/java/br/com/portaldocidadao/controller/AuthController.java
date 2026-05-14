@@ -33,10 +33,15 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Login realizado com sucesso", authService.login(request)));
     }
 
-    @PostMapping("/visitor")
-    public ResponseEntity<ApiResponse<AuthResponse>> visitor() {
+    @PostMapping("/anonymous")
+    public ResponseEntity<ApiResponse<AuthResponse>> anonymous() {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Sessao de visitante criada com sucesso", authService.createVisitor()));
+    }
+
+    @PostMapping("/visitor")
+    public ResponseEntity<ApiResponse<AuthResponse>> visitor() {
+        return anonymous();
     }
 }

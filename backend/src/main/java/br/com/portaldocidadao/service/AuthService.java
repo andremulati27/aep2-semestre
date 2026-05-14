@@ -3,9 +3,11 @@ package br.com.portaldocidadao.service;
 import br.com.portaldocidadao.dto.auth.AuthResponse;
 import br.com.portaldocidadao.dto.auth.LoginRequest;
 import br.com.portaldocidadao.dto.auth.RegisterRequest;
+import br.com.portaldocidadao.entity.AuthAccessEntity;
 import br.com.portaldocidadao.entity.UserEntity;
 import br.com.portaldocidadao.entity.UserRole;
 import br.com.portaldocidadao.exception.BusinessException;
+import br.com.portaldocidadao.repository.AuthAccessRepository;
 import br.com.portaldocidadao.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +25,7 @@ public class AuthService {
     private static final String VISITOR_CPF_PREFIX = "000";
 
     private final UserRepository userRepository;
+    private final AuthAccessRepository authAccessRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
@@ -46,22 +49,31 @@ public class AuthService {
                 .notificationsEnabled(request.notificationsEnabled())
                 .acceptedTerms(request.acceptedTerms())
                 .temporary(false)
+                .active(true)
                 .createdAt(LocalDateTime.now())
                 .build();
 
         return toResponse(userRepository.save(user));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         UserEntity user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .orElseThrow(() -> new BusinessException("Email ou senha invalidos"));
+
+        if (!user.isActive()) {
+            throw new BusinessException("Usuario inativo");
+        }
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BusinessException("Email ou senha invalidos");
         }
 
-        return toResponse(user);
+        user.setLastLogin(LocalDateTime.now());
+        UserEntity updatedUser = userRepository.save(user);
+        registerAccess(updatedUser, "LOGIN");
+
+        return toResponse(updatedUser);
     }
 
     @Transactional
@@ -81,10 +93,15 @@ public class AuthService {
                 .notificationsEnabled(false)
                 .acceptedTerms(true)
                 .temporary(true)
+                .active(true)
+                .lastLogin(LocalDateTime.now())
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        return toResponse(userRepository.save(visitor));
+        UserEntity savedVisitor = userRepository.save(visitor);
+        registerAccess(savedVisitor, "ANONYMOUS");
+
+        return toResponse(savedVisitor);
     }
 
     private void ensureUniqueUser(String email, String cpf) {
@@ -134,6 +151,15 @@ public class AuthService {
         return email.trim().toLowerCase();
     }
 
+    private void registerAccess(UserEntity user, String accessType) {
+        authAccessRepository.save(AuthAccessEntity.builder()
+                .user(user)
+                .role(user.getRole())
+                .accessType(accessType)
+                .accessedAt(LocalDateTime.now())
+                .build());
+    }
+
     private AuthResponse toResponse(UserEntity user) {
         return new AuthResponse(
                 user.getId(),
@@ -141,6 +167,8 @@ public class AuthService {
                 user.getEmail(),
                 user.getRole(),
                 user.isTemporary(),
+                user.isActive(),
+                user.getLastLogin(),
                 UUID.randomUUID().toString()
         );
     }
