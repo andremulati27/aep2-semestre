@@ -325,5 +325,8 @@ Releases realizadas:
 
 ## 10. Historico de Commits
 
+Observacao: esta secao registra commits ate a ultima atualizacao documental concluida. O commit que altera esta propria secao pode aparecer apenas na proxima manutencao do `agents.md`.
+
 - `9d7e889` - `chore(project): scaffold portal infrastructure` - 2026-05-14 - Codex
 - `758d2f5` - `docs(project): document initial governance` - 2026-05-14 - Codex
+- `cfccdb3` - `docs(project): update technical history` - 2026-05-14 - Codex
