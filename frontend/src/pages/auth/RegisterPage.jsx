@@ -16,6 +16,7 @@ function RegisterPage() {
   return (
     <AuthCard
       eyebrow="Cadastro"
+      mode="register"
       subtitle="Crie sua conta para acompanhar solicitacoes e receber atualizacoes do atendimento publico."
       title="Portal do Cidadao"
     >

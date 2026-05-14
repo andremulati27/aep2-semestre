@@ -1,8 +1,8 @@
 import PortalLogo from '@/components/branding/PortalLogo.jsx';
 
-function AuthCard({ children, eyebrow, footerNote, title, subtitle }) {
+function AuthCard({ children, eyebrow, footerNote, mode = 'default', title, subtitle }) {
   return (
-    <section className="auth-shell">
+    <section className={`auth-shell auth-shell--${mode}`}>
       <div className="auth-stack">
         <div className="auth-brand">
           <PortalLogo />
