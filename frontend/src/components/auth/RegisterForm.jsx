@@ -20,8 +20,8 @@ function RegisterForm({ onSuccess }) {
     <form className="auth-form" noValidate onSubmit={submit}>
       {serverMessage && <div className="alert alert-danger">{serverMessage}</div>}
 
-      <div className="row g-3">
-        <div className="col-12">
+      <div className="register-grid">
+        <div className="register-field register-field--wide">
           <label className="form-label" htmlFor="fullName">
             Nome completo
           </label>
@@ -36,7 +36,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.fullName}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="email">
             Email
           </label>
@@ -51,7 +51,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.email}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="cpf">
             CPF
           </label>
@@ -67,7 +67,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.cpf}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="phone">
             Telefone
           </label>
@@ -83,7 +83,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.phone}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="birthDate">
             Data de nascimento
           </label>
@@ -98,7 +98,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.birthDate}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="password">
             Senha
           </label>
@@ -113,7 +113,7 @@ function RegisterForm({ onSuccess }) {
           <div className="invalid-feedback">{errors.password}</div>
         </div>
 
-        <div className="col-md-6">
+        <div className="register-field">
           <label className="form-label" htmlFor="confirmPassword">
             Confirmar senha
           </label>
