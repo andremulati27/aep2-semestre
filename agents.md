@@ -315,10 +315,10 @@ Merges realizados:
 - Nenhum merge realizado.
 
 Status da develop:
-- Branch de desenvolvimento criada e usada para a configuracao inicial.
+- Branch de desenvolvimento criada e usada para a configuracao inicial. Contem os commits iniciais de infraestrutura e documentacao.
 
 Status da main:
-- Branch criada a partir do commit inicial estavel. Desenvolvimento direto segue proibido.
+- Branch criada a partir do commit inicial de infraestrutura. Esta atras da `develop` ate a proxima homologacao.
 
 Releases realizadas:
 - Nenhuma release realizada.
@@ -326,3 +326,4 @@ Releases realizadas:
 ## 10. Historico de Commits
 
 - `9d7e889` - `chore(project): scaffold portal infrastructure` - 2026-05-14 - Codex
+- `758d2f5` - `docs(project): document initial governance` - 2026-05-14 - Codex
