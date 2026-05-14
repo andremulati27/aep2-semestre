@@ -1,0 +1,58 @@
+function HomePage() {
+  return (
+    <main className="min-vh-100 bg-body-tertiary">
+      <nav className="navbar navbar-expand-lg bg-white border-bottom">
+        <div className="container">
+          <span className="navbar-brand fw-semibold">Portal do Cidadao</span>
+        </div>
+      </nav>
+
+      <section className="container py-5">
+        <div className="row align-items-center g-4">
+          <div className="col-lg-7">
+            <p className="text-uppercase text-primary fw-semibold small mb-2">
+              Servicos publicos digitais
+            </p>
+            <h1 className="display-5 fw-bold mb-3">Acompanhe solicitacoes em um so lugar</h1>
+            <p className="lead text-secondary mb-4">
+              Estrutura inicial pronta para receber os fluxos de cidadaos e administradores.
+            </p>
+            <div className="d-flex gap-2 flex-wrap">
+              <button className="btn btn-primary" type="button">
+                Abrir solicitacao
+              </button>
+              <button className="btn btn-outline-secondary" type="button">
+                Acompanhar status
+              </button>
+            </div>
+          </div>
+
+          <div className="col-lg-5">
+            <div className="request-panel bg-white border rounded-3 p-4 shadow-sm">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h2 className="h5 mb-0">Resumo inicial</h2>
+                <span className="badge text-bg-success">Base ativa</span>
+              </div>
+              <ul className="list-group list-group-flush">
+                <li className="list-group-item px-0 d-flex justify-content-between">
+                  <span>Frontend</span>
+                  <strong>Configurado</strong>
+                </li>
+                <li className="list-group-item px-0 d-flex justify-content-between">
+                  <span>Backend</span>
+                  <strong>Configurado</strong>
+                </li>
+                <li className="list-group-item px-0 d-flex justify-content-between">
+                  <span>Banco local</span>
+                  <strong>H2</strong>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default HomePage;
