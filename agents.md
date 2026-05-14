@@ -48,6 +48,10 @@ Frontend:
 - [x] Modo demonstracao no login
 - [x] Dashboard compactado em estilo SaaS
 - [x] Tokens de tema em CSS
+- [x] Login sem scroll em desktop/notebook
+- [x] Cadastro compactado com grid responsivo
+- [x] Fallback demo por credenciais fixas
+- [x] Refinamentos responsivos finais de auth/dashboard
 - [ ] Login completo com JWT
 - [/] Dashboard
 - [ ] Telas de solicitacoes
@@ -134,6 +138,7 @@ Implementadas:
 - Tela `/cadastro` com card institucional, loading e feedback de erro
 - Tela `/login` minimalista com botoes `Entrar`, `Criar Conta` e `Entrar Anonimamente`
 - Modo `Entrar em Demonstracao` com sessao local mockada
+- Fallback demo via credenciais `admin@.com` e `1234`
 - Redirecionamento automatico de `/` para `/login`
 - Dashboard inicial em `/dashboard`
 - Cards metricos mockados
@@ -142,6 +147,8 @@ Implementadas:
 - Sidebar vertical com navegacao SaaS
 - Identidade visual SVG do Portal do Cidadao
 - Tema global com Inter Tight e tokens CSS
+- Login ajustado para 100vh sem scroll em desktop/notebook
+- Cadastro compactado com campos em duas colunas quando possivel
 - Estrutura inicial de entidade e repository para solicitacoes
 
 Em desenvolvimento:
@@ -400,23 +407,68 @@ Botao:
 - Texto: `Entrar em Demonstracao`
 - Local: `/login`
 
-Fluxo:
+Fluxo por botao:
 1. Usuario clica em `Entrar em Demonstracao`.
 2. Frontend cria sessao local mockada em `localStorage`.
-3. Sessao usa role `VISITOR`, usuario `Cidadao Demo` e token `demo-local-session`.
+3. Sessao usa role `VISITOR`, usuario `Admin Demo` e token `demo-local-admin-session`.
 4. Usuario e redirecionado para `/dashboard`.
+
+Fluxo por credenciais:
+1. Usuario informa email `admin@.com`.
+2. Usuario informa senha `1234`.
+3. Frontend autentica localmente antes de chamar a API.
+4. Backend e ignorado somente para este fallback de demonstracao.
+5. Sessao mockada e criada e o usuario segue para `/dashboard`.
 
 Regras:
 - Nao remove login real.
 - Nao altera endpoints backend.
 - Serve apenas para acelerar testes de UI e apresentacao visual.
 
-## 15. Navigation Flow
+## 15. UI Refinements
+
+Login:
+- Tela ajustada para `height: 100vh`.
+- Scroll vertical e horizontal removidos em desktop/notebook.
+- Card central compactado com menor padding e inputs menores.
+- Sidebar nao aparece nas telas de autenticacao.
+- Nota discreta exibe `Acesso de demonstracao disponivel` e `admin@.com / 1234`.
+
+Cadastro:
+- Layout compactado com grid proprio `register-grid`.
+- Campos usam duas colunas quando ha espaco.
+- Inputs, labels, checks e margens foram reduzidos.
+- Scroll ainda pode existir em telas menores, mas foi reduzido de forma significativa.
+
+Dashboard:
+- Cards metricos tiveram altura e padding reduzidos.
+- Grafico, widget placeholder e cards de solicitacao foram compactados.
+- Header manteve estrutura SaaS com melhor densidade visual.
+
+## 16. Auth Improvements
+
+Melhorias frontend:
+- `AuthCard` recebeu modo visual via prop `mode`.
+- `/login` usa `mode="login"` para aplicar comportamento sem scroll.
+- `/cadastro` usa `mode="register"` para largura maior e formulario compacto.
+- Login real por API permanece preservado.
+- Acesso anonimo por endpoint `/api/auth/anonymous` permanece preservado.
+- Fallback local `admin@.com` / `1234` foi adicionado antes da chamada API.
+
+## 17. Responsive Adjustments
+
+Regras atuais:
+- Login sem scroll em desktop/notebook.
+- Em telas pequenas, login pode voltar a permitir overflow vertical para preservar acessibilidade.
+- Cadastro usa duas colunas em telas medias/grandes e uma coluna no mobile.
+- Dashboard preserva sidebar compacta em notebook e oculta a sidebar em larguras menores.
+
+## 18. Navigation Flow
 
 Fluxo publico:
 1. Usuario acessa `/`.
 2. React Router redireciona para `/login`.
-3. Usuario pode entrar com credenciais, criar conta, entrar anonimamente ou usar modo demonstracao.
+3. Usuario pode entrar com credenciais reais, usar `admin@.com` / `1234`, criar conta, entrar anonimamente ou usar modo demonstracao.
 4. Login e acesso anonimo gravam sessao temporaria no `localStorage`.
 5. Usuario autenticado ou visitante e redirecionado para `/dashboard`.
 
@@ -427,17 +479,17 @@ Protecao inicial:
 Fallback:
 - Rotas inexistentes continuam indo para `NotFoundPage`.
 
-## 16. Route Structure
+## 19. Route Structure
 
 Rotas frontend:
 - `/`: redireciona para `/login`
-- `/login`: tela de login, acesso anonimo e modo demonstracao
+- `/login`: tela de login real, fallback demo, acesso anonimo e modo demonstracao
 - `/cadastro`: tela de cadastro
 - `/dashboard`: dashboard inicial protegido
 - `/home`: pagina inicial antiga preservada
 - `*`: pagina 404
 
-## 17. Historico Tecnico
+## 20. Historico Tecnico
 
 2026-05-14:
 - Criada estrutura inicial do monorepo.
@@ -491,8 +543,16 @@ Rotas frontend:
 - Lista de solicitacoes recebeu status visual, prioridade e layout mais compacto.
 - Validado frontend com `npm run lint`.
 - Validado build de producao do frontend com `npm run build`; permanece aviso de chunk maior que 500 kB por dependencias visuais.
+- Criada branch `feature/auth-ui-refinement` a partir de `feature/auth-module`.
+- Adicionado fallback demo por credenciais fixas `admin@.com` e `1234`.
+- Login real por API e acesso anonimo foram preservados.
+- Login ajustado para 100vh sem scroll em desktop/notebook.
+- Cadastro compactado com `register-grid`, duas colunas e menor espacamento.
+- Dashboard recebeu ajustes finais de densidade em cards, graficos, widgets e lista.
+- Validado frontend com `npm run lint`.
+- Validado build de producao do frontend com `npm run build`; permanece aviso de chunk maior que 500 kB.
 
-## 18. Estrutura Atual do Projeto
+## 21. Estrutura Atual do Projeto
 
 ```text
 portal-do-cidadao/
@@ -561,7 +621,7 @@ Responsabilidades:
 - `frontend/services/dashboard`: dados mockados e futura integracao dashboard
 - `frontend/styles`: tema, tokens e estilos globais
 
-## 19. Padroes do Projeto
+## 22. Padroes do Projeto
 
 Convencoes de codigo:
 - Frontend em JavaScript com componentes funcionais React
@@ -610,7 +670,7 @@ Tratamento de erros:
 - Frontend centraliza cliente HTTP em `services/api.js`
 - Erros de API devem ser tratados de forma global antes de regras especificas por tela
 
-## 20. Ambiente e Configuracao
+## 23. Ambiente e Configuracao
 
 Como iniciar frontend:
 ```bash
@@ -645,8 +705,9 @@ Credenciais locais:
 - Usuarios reais podem ser criados por `/cadastro`.
 - Visitantes temporarios podem ser criados por `/login` usando `Entrar Anonimamente`.
 - Usuarios de demonstracao podem acessar `/dashboard` localmente por `Entrar em Demonstracao`.
+- Credenciais locais de demonstracao: `admin@.com` / `1234`.
 
-## 21. Proximos Passos
+## 24. Proximos Passos
 
 Dashboard:
 - Criar endpoint real para resumo de solicitacoes.
@@ -660,6 +721,7 @@ Roadmap UI:
 - Criar sistema de componentes `ui/` para Button, Input, Badge e Card.
 - Adicionar tema claro/escuro configuravel.
 - Evoluir responsividade mobile com sidebar recolhivel.
+- Testar visualmente auth/dashboard em resolucoes reais de notebook e tablet.
 - Criar telas reais para Nova Solicitacao, Historico, Perfil e Configuracoes.
 - Adicionar line chart e pie chart reais quando houver endpoint de metricas.
 
@@ -681,11 +743,12 @@ Riscos tecnicos:
 - Protecao frontend atual usa token temporario no `localStorage`, suficiente apenas para prototipo.
 - Bundle frontend passou a emitir aviso de tamanho apos Recharts.
 - Importacao da fonte usa Google Fonts; em ambiente offline deve ser avaliado empacotamento local.
+- Login demo por credenciais e propositalmente local e temporario.
 
-## 22. Controle de Branches
+## 25. Controle de Branches
 
 Branch atual:
-- `feature/auth-module` durante o refinamento de auth, dashboard inicial e UI SaaS.
+- `feature/auth-ui-refinement` durante os ajustes finais de auth UI, scroll e demo login.
 
 Branch alvo:
 - `develop`
@@ -693,6 +756,7 @@ Branch alvo:
 Features em andamento:
 - `feature/authentication`: cadastro completo, persistencia de usuario e visitante anonimo.
 - `feature/auth-module`: refinamento visual do login, persistencia de acessos, dashboard inicial e estrutura requests.
+- `feature/auth-ui-refinement`: ajustes finais de login/cadastro, fallback demo por credenciais e refinamento responsivo.
 - UI SaaS foi mantida em `feature/auth-module` por continuidade do fluxo ativo.
 
 Merges realizados:
@@ -707,7 +771,7 @@ Status da main:
 Releases realizadas:
 - Nenhuma release realizada.
 
-## 23. Historico de Commits
+## 26. Historico de Commits
 
 Observacao: esta secao registra commits ate a ultima atualizacao documental concluida. O commit que altera esta propria secao pode aparecer apenas na proxima manutencao do `agents.md`.
 
@@ -732,3 +796,7 @@ Observacao: esta secao registra commits ate a ultima atualizacao documental conc
 - `04253e2` - `feat(demo): add demo access login` - 2026-05-14 - Codex
 - `9b05f4d` - `feat(sidebar): add vertical navigation menu` - 2026-05-14 - Codex
 - `045d42f` - `refactor(dashboard): optimize dashboard cards` - 2026-05-14 - Codex
+- `6a9dbab` - `docs(project): update agents.md ui improvements` - 2026-05-14 - Codex
+- `5838b37` - `feat(auth): add demo login access` - 2026-05-14 - Codex
+- `7864963` - `refactor(ui): remove unnecessary scroll behavior` - 2026-05-14 - Codex
+- `df0fd20` - `refactor(register): optimize registration form layout` - 2026-05-14 - Codex
