@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { MonitorPlay } from 'lucide-react';
 import AuthCard from '@/components/auth/AuthCard.jsx';
 import { storeAuth } from '@/services/auth/authStorage.js';
 import { createVisitorSession, loginUser } from '@/services/auth/authService.js';
@@ -26,6 +27,21 @@ function LoginPage() {
     } finally {
       setIsLoginLoading(false);
     }
+  };
+
+  const handleDemoAccess = () => {
+    storeAuth({
+      userId: 0,
+      fullName: 'Cidadao Demo',
+      email: 'demo@portal.local',
+      role: 'VISITOR',
+      temporary: true,
+      active: true,
+      lastLogin: new Date().toISOString(),
+      token: 'demo-local-session',
+    });
+
+    navigate('/dashboard', { state: { message: 'Modo demonstracao iniciado.' } });
   };
 
   const handleVisitorAccess = async () => {
@@ -90,6 +106,11 @@ function LoginPage() {
         type="button"
       >
         {isVisitorLoading ? 'Iniciando acesso...' : 'Entrar Anonimamente'}
+      </button>
+
+      <button className="btn btn-demo w-100 mt-3" onClick={handleDemoAccess} type="button">
+        <MonitorPlay aria-hidden="true" size={17} />
+        Entrar em Demonstracao
       </button>
 
       <Link className="btn btn-link auth-create-link" to="/cadastro">

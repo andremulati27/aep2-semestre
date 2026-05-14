@@ -1,8 +1,12 @@
+import PortalLogo from '@/components/branding/PortalLogo.jsx';
+
 function AuthCard({ children, eyebrow, footerNote, title, subtitle }) {
   return (
     <section className="auth-shell">
       <div className="auth-stack">
-        <div className="auth-brand">{title}</div>
+        <div className="auth-brand">
+          <PortalLogo />
+        </div>
         <div className="auth-card shadow-sm">
           <div className="auth-card__header">
             <span className="auth-card__eyebrow">{eyebrow}</span>
