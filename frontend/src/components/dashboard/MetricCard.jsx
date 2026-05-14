@@ -1,10 +1,15 @@
-function MetricCard({ icon, label, value }) {
+function MetricCard({ icon: Icon, label, trend, value }) {
   return (
     <article className="metric-card">
-      <span className="metric-card__icon">{icon}</span>
-      <div>
-        <p>{label}</p>
+      <div className="metric-card__top">
+        <span className="metric-card__icon">
+          <Icon aria-hidden="true" size={16} strokeWidth={2} />
+        </span>
+        <small>{trend}</small>
+      </div>
+      <div className="metric-card__content">
         <strong>{value}</strong>
+        <p>{label}</p>
       </div>
     </article>
   );
