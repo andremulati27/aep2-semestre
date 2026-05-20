@@ -39,12 +39,22 @@ public class ServiceRequestEntity {
     @Column(nullable = false, length = 140)
     private String title;
 
+    @Column(nullable = false, length = 1000)
+    private String description;
+
     @Column(nullable = false, length = 80)
     private String category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private RequestStatus status;
+
+    @Column(length = 120)
+    private String assignedTo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private RequestPriority priority;
 
     @Column(nullable = false)
     private int progress;
