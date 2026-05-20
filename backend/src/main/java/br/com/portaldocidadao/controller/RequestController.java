@@ -1,0 +1,59 @@
+package br.com.portaldocidadao.controller;
+
+import br.com.portaldocidadao.dto.ApiResponse;
+import br.com.portaldocidadao.dto.request.ServiceRequestCreateRequest;
+import br.com.portaldocidadao.dto.request.ServiceRequestDashboardResponse;
+import br.com.portaldocidadao.dto.request.ServiceRequestStatusUpdateRequest;
+import br.com.portaldocidadao.dto.request.ServiceRequestSummaryResponse;
+import br.com.portaldocidadao.service.ServiceRequestService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/requests")
+@RequiredArgsConstructor
+public class RequestController {
+
+    private final ServiceRequestService serviceRequestService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<ServiceRequestSummaryResponse>>> list(@RequestHeader("X-User-Id") Long userId) {
+        return ResponseEntity.ok(ApiResponse.success("Solicitacoes carregadas", serviceRequestService.listByUser(userId)));
+    }
+
+    @GetMapping("/dashboard")
+    public ResponseEntity<ApiResponse<ServiceRequestDashboardResponse>> dashboard(@RequestHeader("X-User-Id") Long userId) {
+        return ResponseEntity.ok(ApiResponse.success("Resumo de solicitacoes carregado", serviceRequestService.getDashboard(userId)));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<ServiceRequestSummaryResponse>> create(
+            @RequestHeader("X-User-Id") Long userId,
+            @Valid @RequestBody ServiceRequestCreateRequest request
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Solicitacao criada com sucesso", serviceRequestService.create(userId, request)));
+    }
+
+    @PatchMapping("/{requestId}/status")
+    public ResponseEntity<ApiResponse<ServiceRequestSummaryResponse>> updateStatus(
+            @RequestHeader("X-User-Id") Long userId,
+            @PathVariable Long requestId,
+            @Valid @RequestBody ServiceRequestStatusUpdateRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("Status atualizado", serviceRequestService.updateStatus(userId, requestId, request)));
+    }
+}
