@@ -1,9 +1,9 @@
-function RequestList({ requests }) {
+function RequestList({ requests, title = 'Historico de Solicitacoes' }) {
   return (
     <section className="dashboard-panel requests-panel">
       <div className="dashboard-panel__header">
-        <h2>Solicitacoes Recentes</h2>
-        <span>Lista provisoria</span>
+        <h2>{title}</h2>
+        <span>Paginacao futura</span>
       </div>
 
       <div className="request-list">
@@ -20,6 +20,7 @@ function RequestList({ requests }) {
             <div className="request-card__meta">
               <span className={`status-pill status-pill--${request.statusKey}`}>{request.status}</span>
               <span className={`priority-pill priority-pill--${request.priorityKey}`}>{request.priority}</span>
+              <span>{request.assignedTo}</span>
               <span>{request.date}</span>
             </div>
 
@@ -32,6 +33,7 @@ function RequestList({ requests }) {
             </div>
           </article>
         ))}
+        {requests.length === 0 && <p className="empty-state">Nenhuma solicitacao encontrada para os filtros atuais.</p>}
       </div>
     </section>
   );
