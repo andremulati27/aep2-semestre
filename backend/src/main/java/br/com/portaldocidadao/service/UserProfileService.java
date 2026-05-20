@@ -2,8 +2,6 @@ package br.com.portaldocidadao.service;
 
 import br.com.portaldocidadao.dto.profile.UserProfileResponse;
 import br.com.portaldocidadao.dto.profile.UserProfileUpdateRequest;
-import br.com.portaldocidadao.dto.profile.UserSettingsResponse;
-import br.com.portaldocidadao.dto.profile.UserSettingsUpdateRequest;
 import br.com.portaldocidadao.entity.UserEntity;
 import br.com.portaldocidadao.exception.BusinessException;
 import br.com.portaldocidadao.repository.UserRepository;
@@ -29,20 +27,6 @@ public class UserProfileService {
         user.setPhone(onlyDigits(request.phone()));
         user.setNotificationsEnabled(request.notificationsEnabled());
         return toProfile(userRepository.save(user));
-    }
-
-    @Transactional(readOnly = true)
-    public UserSettingsResponse getSettings(Long userId) {
-        UserEntity user = findUser(userId);
-        return new UserSettingsResponse(user.isNotificationsEnabled(), "pt-BR", "compact");
-    }
-
-    @Transactional
-    public UserSettingsResponse updateSettings(Long userId, UserSettingsUpdateRequest request) {
-        UserEntity user = findUser(userId);
-        user.setNotificationsEnabled(request.notificationsEnabled());
-        UserEntity updated = userRepository.save(user);
-        return new UserSettingsResponse(updated.isNotificationsEnabled(), "pt-BR", "compact");
     }
 
     private UserEntity findUser(Long userId) {

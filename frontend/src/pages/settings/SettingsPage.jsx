@@ -1,26 +1,36 @@
-import { useEffect, useState } from 'react';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
-import { getSettings, updateSettings } from '@/services/profile/profileService.js';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
+import { useToast } from '@/contexts/ToastContext.jsx';
+
+const preferenceGroups = [
+  {
+    title: 'Preferencias',
+    items: [
+      ['notifications', 'Receber notificacoes', 'Alertas dentro do portal para mudancas de status.'],
+      ['darkMode', 'Modo escuro', 'Aplica o tema escuro em toda a interface.'],
+      ['keepLogged', 'Manter logado', 'Preserva a sessao local ao reabrir o navegador.'],
+    ],
+  },
+  {
+    title: 'Experiencia',
+    items: [
+      ['soundsEnabled', 'Sons do sistema', 'Prepara alertas sonoros para eventos futuros.'],
+      ['emailNotifications', 'Notificacoes por email', 'Permite comunicacoes por email quando disponivel.'],
+      ['compactMode', 'Compactar dashboard', 'Reduz espacamentos do painel principal.'],
+      ['showRecentHistory', 'Exibir historico recente', 'Mantem o historico em destaque em Minhas Solicitacoes.'],
+      ['autoRefresh', 'Auto atualizar solicitacoes', 'Atualiza o painel periodicamente.'],
+    ],
+  },
+];
 
 function SettingsPage() {
-  const [settings, setSettings] = useState({
-    notificationsEnabled: false,
-    preferredLanguage: 'pt-BR',
-    visualDensity: 'compact',
-  });
-  const [message, setMessage] = useState('');
+  const { isPreferencesLoading, preferences, savePreferences } = usePreferences();
+  const { showToast } = useToast();
 
-  useEffect(() => {
-    getSettings()
-      .then(setSettings)
-      .catch(() => undefined);
-  }, []);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const updatedSettings = await updateSettings({ notificationsEnabled: settings.notificationsEnabled });
-    setSettings(updatedSettings);
-    setMessage('Configuracoes salvas.');
+  const handleToggle = async (key) => {
+    const nextValue = !preferences[key];
+    await savePreferences({ [key]: nextValue });
+    showToast('Preferencia atualizada.');
   };
 
   return (
@@ -34,29 +44,30 @@ function SettingsPage() {
       </section>
 
       <section className="dashboard-panel form-panel">
-        {message && <div className="alert alert-success">{message}</div>}
-        <form className="request-form" onSubmit={handleSubmit}>
-          <label className="form-check form-switch settings-switch">
-            <input
-              checked={Boolean(settings.notificationsEnabled)}
-              className="form-check-input"
-              onChange={(event) => setSettings({ ...settings, notificationsEnabled: event.target.checked })}
-              type="checkbox"
-            />
-            <span>Notificacoes por atualizacao de solicitacao</span>
-          </label>
-          <div className="settings-readonly">
-            <span>Idioma</span>
-            <strong>{settings.preferredLanguage}</strong>
-          </div>
-          <div className="settings-readonly">
-            <span>Densidade visual</span>
-            <strong>{settings.visualDensity}</strong>
-          </div>
-          <button className="btn btn-dark" type="submit">
-            Salvar configuracoes
-          </button>
-        </form>
+        <div className="settings-board">
+          {preferenceGroups.map((group) => (
+            <div className="settings-group" key={group.title}>
+              <h2>{group.title}</h2>
+              {group.items.map(([key, label, description]) => (
+                <div className="settings-row" key={key}>
+                  <div>
+                    <strong>{label}</strong>
+                    <span>{description}</span>
+                  </div>
+                  <button
+                    aria-pressed={Boolean(preferences[key])}
+                    className={`switch-control ${preferences[key] ? 'is-on' : ''}`}
+                    disabled={isPreferencesLoading}
+                    onClick={() => handleToggle(key)}
+                    type="button"
+                  >
+                    <span />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </section>
     </DashboardLayout>
   );

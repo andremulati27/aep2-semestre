@@ -25,8 +25,8 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/api/requests/**",
                                 "/api/ratings/**",
+                                "/api/preferences/**",
                                 "/api/profile",
-                                "/api/settings",
                                 "/h2-console/**"
                         ).permitAll()
                         .anyRequest().authenticated()
