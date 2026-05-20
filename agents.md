@@ -2,7 +2,7 @@
 
 ## 1. Visao Geral do Projeto
 
-O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadaos podem criar solicitacoes, acompanhar status, visualizar historico, editar perfil, ajustar configuracoes e avaliar atendimentos. Visitantes podem acessar a experiencia publica basica sem criacao formal de conta. Administradores continuam previstos para gestao futura de usuarios, categorias, status e dashboards administrativos.
+O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadaos podem criar solicitacoes, acompanhar status, visualizar historico, editar perfil, ajustar preferencias, alternar tema claro/escuro e avaliar atendimentos. Visitantes podem acessar a experiencia publica basica sem criacao formal de conta. Administradores seguem previstos para gestao futura de usuarios, categorias, status e dashboards administrativos.
 
 Stack utilizada:
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
@@ -13,12 +13,12 @@ Stack utilizada:
 
 Arquitetura:
 - Monorepo com modulos `frontend` e `backend`
-- Frontend SPA organizado por paginas, componentes, servicos, hooks, rotas, layouts e estilos
+- Frontend SPA organizado por paginas, componentes, servicos, hooks, contexts, rotas, layouts e estilos
 - Backend REST em camadas: controller, service, repository, dto, entity, exception e config
-- Banco H2 com entidades persistentes para usuarios, acessos, solicitacoes e avaliacoes
-- Fluxos de autenticacao preparados em `/api/auth`
+- Banco H2 com entidades persistentes para usuarios, acessos, solicitacoes, avaliacoes e preferencias
+- Fluxos de autenticacao em `/api/auth`
 - Modulo principal atual: `Minhas Solicitacoes`
-- Camada visual SaaS com tema reutilizavel, sidebar simplificada, cards compactos e identidade propria
+- Camada visual SaaS com sidebar simplificada, tema real claro/escuro, toast global e carregamento progressivo
 
 ## 2. Checklist Geral do Projeto
 
@@ -26,17 +26,16 @@ Frontend:
 - [x] Estrutura inicial React + Vite
 - [x] Bootstrap 5 configurado
 - [x] React Router configurado
+- [x] Rotas com lazy loading
 - [x] Axios configurado em service base
 - [x] Interceptor Axios com `X-User-Id` provisoria
 - [x] ESLint configurado
 - [x] Prettier configurado
 - [x] Alias `@` configurado
-- [x] Fluxos de autenticacao basicos
-- [x] Tela completa de cadastro
-- [x] Login visual minimalista
-- [x] Fluxo de entrada anonima
-- [x] Modo demonstracao no login
-- [x] Fallback demo por credenciais `admin@.com` / `1234`
+- [x] Auth basico, visitante e demo
+- [x] Botao `Entrar Anonimamente` com label `Entrando...`, disabled state e animacao discreta
+- [x] Toast global reutilizavel
+- [x] Toast de sucesso apos login normal, demo e anonimo
 - [x] Redirecionamento raiz para `/login`
 - [x] Redirecionamento legado de `/dashboard` para `/minhas-solicitacoes`
 - [x] Protecao inicial de rotas autenticadas
@@ -48,11 +47,20 @@ Frontend:
 - [x] Sidebar simplificada
 - [x] Cards metricos com icones por status
 - [x] Filtro compacto por status, prioridade e categoria
-- [x] Bar Chart mantido e refinado
+- [x] Grafico de linha com Recharts
+- [x] Bar Chart removido
 - [x] Pie/widget placeholder removido
-- [x] Historico de solicitacoes abaixo do grafico
+- [x] Historico redesenhado em tabela/card hibrido
 - [x] Card de avaliacao com estrelas
-- [x] Services de requests, ratings e profile
+- [x] Services de requests, ratings, profile e preferences
+- [x] ThemeContext criado
+- [x] ToastProvider criado
+- [x] PreferencesProvider criado
+- [x] Modo escuro funcional
+- [x] Persistencia local de sessao respeitando `keepLogged`
+- [x] Cache local do dashboard de solicitacoes
+- [x] Skeleton loading leve
+- [x] Auto refresh preparado por preferencia
 - [x] Fonte Inter Tight aplicada globalmente
 - [x] Logo SVG minimalista criada
 - [x] Tokens de tema em CSS
@@ -74,20 +82,19 @@ Backend:
 - [x] CORS inicial configurado
 - [x] Tratamento global de erros inicial
 - [x] Entidade `UserEntity` criada
-- [x] Persistencia de CPF, telefone, nascimento, aceite e notificacoes
 - [x] BCrypt configurado
 - [x] Endpoints auth iniciais
 - [x] Role `VISITOR`
-- [x] Persistencia de `active` e `lastLogin`
 - [x] Registro de acessos em H2
-- [x] Endpoint `/api/auth/anonymous`
 - [x] Request Module funcional
 - [x] Rating Module funcional
 - [x] Profile Module funcional
-- [x] Configuracoes de usuario persistidas em campos do usuario
+- [x] User Preferences Module funcional
 - [x] Relacionamento usuario-solicitacoes
 - [x] Relacionamento usuario-avaliacoes-solicitacoes
+- [x] Relacionamento usuario-preferencias
 - [x] Historico persistente via `service_requests`
+- [x] Preferencias persistidas em `user_preferences`
 - [ ] Autenticacao JWT
 - [ ] Autorizacao real por roles no backend
 - [ ] Regras administrativas de status
@@ -96,25 +103,27 @@ Banco de dados:
 - [x] H2 configurado
 - [x] Console H2 habilitado
 - [x] Credenciais locais documentadas
-- [x] Modelo fisico inicial de usuario, acesso, solicitacao e avaliacao
-- [x] Relacionamentos JPA entre usuarios, solicitacoes e avaliacoes
+- [x] Modelo fisico inicial de usuario, acesso, solicitacao, avaliacao e preferencia
+- [x] Relacionamentos JPA entre usuarios, solicitacoes, avaliacoes e preferencias
 - [ ] Modelo fisico definitivo
 - [ ] Migrations
 
 Documentacao:
 - [x] `agents.md` criado e sincronizado
 - [x] `README.md` criado
-- [x] Fluxos de cadastro, visitante e demo documentados
 - [x] Auth Module documentado
 - [x] Request Module documentado
 - [x] Rating Module documentado
-- [x] Profile/Settings documentados
-- [x] Sidebar e rotas documentadas
+- [x] Profile Module documentado
+- [x] User Preferences Module documentado
+- [x] Toast Notification System documentado
+- [x] Theme System documentado
+- [x] Dashboard Enhancements documentado
+- [x] Performance Improvements documentado
 - [ ] Documentacao OpenAPI da API
 
 ## 3. Funcionalidades Implementadas
 
-- Infraestrutura inicial do monorepo
 - Cadastro completo de usuario com validacoes
 - Persistencia de usuario no H2
 - Verificacao de duplicidade de email e CPF
@@ -123,18 +132,22 @@ Documentacao:
 - Registro de `lastLogin` e historico de acessos
 - Entrada anonima com role `VISITOR`
 - Modo demonstracao local
+- Toast de sucesso apos login
 - Modulo principal `Minhas Solicitacoes`
 - Criacao persistente de solicitacoes em H2
 - Listagem persistente de solicitacoes por usuario
-- Resumo persistente para metricas e grafico de barras
-- Historico persistente de solicitacoes
+- Resumo persistente para metricas e grafico de linha
+- Historico persistente e redesenhado
 - Filtros frontend por status, prioridade e categoria
 - Avaliacao persistente de atendimento por solicitacao
 - Perfil com leitura e atualizacao de dados basicos
-- Configuracoes com persistencia de notificacoes
-- Sidebar vertical simplificada para quatro rotas reais
-- Remocao do widget/pie placeholder
-- Cards com iconografia colorida por status
+- Preferencias reais com switches persistidos em H2
+- Modo escuro funcional em toda a aplicacao
+- Manter logado com migracao entre `localStorage` e `sessionStorage`
+- Cache local do painel para entrada mais rapida
+- Lazy loading por rota
+- Skeleton loading leve
+- Auto atualizacao de solicitacoes quando a preferencia estiver ativa
 
 Em desenvolvimento:
 - Evolucao do login para JWT
@@ -168,21 +181,116 @@ Endpoints backend:
 - `POST /api/auth/visitor`
 
 Armazenamento local:
-- `frontend/src/services/auth/authStorage.js`
+- Service: `frontend/src/services/auth/authStorage.js`
 - Chave: `portal.auth`
+- `keepLogged = true`: usa `localStorage`
+- `keepLogged = false`: usa `sessionStorage`
 
 Regras atuais:
 - Login real retorna `AuthResponse` com token UUID temporario.
-- Login anonimo cria usuario temporario com role `VISITOR`.
+- Login anonimo cria usuario temporario real com role `VISITOR`.
 - Login demo por botao ou credenciais cria sessao local mockada.
 - Apos login real, visitante ou demo, o frontend redireciona para `/minhas-solicitacoes`.
 - O interceptor Axios envia `X-User-Id` quando existe `userId` real maior que zero.
 - JWT segue pendente.
 
-## 5. Request Module
+Melhorias UX:
+- `Entrar Anonimamente` mostra `Entrando...` durante autenticacao.
+- Botao fica desabilitado durante a chamada.
+- Toast global exibe `Login realizado com sucesso!` no canto superior direito.
+
+## 5. Toast Notification System
+
+Frontend:
+- Context: `frontend/src/contexts/ToastContext.jsx`
+- Provider: `ToastProvider`
+- Hook: `useToast`
+
+Comportamento:
+- Toasts aparecem no canto superior direito.
+- Visual pequeno, clean e com sombra do tema.
+- Desaparecimento automatico apos aproximadamente 3,2 segundos.
+- Preparado para futuros alertas globais, erros e notificacoes.
+
+Uso atual:
+- Login normal
+- Login demo
+- Login anonimo
+- Atualizacao de preferencias
+
+## 6. User Preferences Module
 
 Objetivo:
-- Suportar o modulo principal `Minhas Solicitacoes` com persistencia real em H2.
+- Persistir preferencias reais do usuario em H2 e refletir imediatamente no frontend.
+
+Backend:
+- Entity: `UserPreferenceEntity`
+- Controller: `UserPreferenceController`
+- Service: `UserPreferenceService`
+- Repository: `UserPreferenceRepository`
+- DTOs em `backend/src/main/java/br/com/portaldocidadao/dto/preference`
+
+Tabela:
+- `user_preferences`
+
+Campos persistidos:
+- `id`
+- `user`
+- `notifications`
+- `darkMode`
+- `keepLogged`
+- `soundsEnabled`
+- `emailNotifications`
+- `compactMode`
+- `showRecentHistory`
+- `autoRefresh`
+- `createdAt`
+- `updatedAt`
+
+Endpoints:
+- `GET /api/preferences`
+- `PUT /api/preferences`
+
+Regras:
+- Preferencias sao criadas automaticamente no primeiro acesso se nao existirem.
+- `notifications` sincroniza tambem `UserEntity.notificationsEnabled`.
+- `darkMode` aplica tema escuro imediatamente.
+- `keepLogged` migra a sessao local entre `localStorage` e `sessionStorage`.
+- `compactMode` aplica densidade visual mais compacta.
+- `showRecentHistory` controla exibicao do historico no modulo principal.
+- `autoRefresh` atualiza solicitacoes a cada 30 segundos.
+
+Frontend:
+- Service: `frontend/src/services/preferences/preferencesService.js`
+- Context: `frontend/src/contexts/PreferencesContext.jsx`
+- Tela: `frontend/src/pages/settings/SettingsPage.jsx`
+
+Switches atuais:
+- Receber notificacoes
+- Modo escuro
+- Manter logado
+- Sons do sistema
+- Notificacoes por email
+- Compactar dashboard
+- Exibir historico recente
+- Auto atualizar solicitacoes
+
+## 7. Theme System
+
+Arquivos:
+- `frontend/src/styles/theme.css`
+- `frontend/src/styles/global.css`
+- `frontend/src/contexts/ThemeContext.jsx`
+
+Recursos:
+- Tema claro padrao
+- Tema escuro real com `data-theme="dark"`
+- Persistencia local da preferencia visual
+- Sincronizacao com `UserPreferenceEntity.darkMode`
+- Transicao suave de cores
+- Tokens CSS compartilhados para superficies, bordas, texto, sombras e grid do grafico
+
+## 8. Request Module
 
 Backend:
 - Entity: `ServiceRequestEntity`
@@ -207,151 +315,17 @@ Campos persistidos:
 - `updatedAt`
 
 Endpoints:
-- `GET /api/requests`: lista solicitacoes do usuario informado em `X-User-Id`
-- `GET /api/requests/dashboard`: retorna metricas, dados do Bar Chart e historico
-- `POST /api/requests`: cria solicitacao vinculada ao usuario
-- `PATCH /api/requests/{requestId}/status`: atualiza status, responsavel e progresso
+- `GET /api/requests`
+- `GET /api/requests/dashboard`
+- `POST /api/requests`
+- `PATCH /api/requests/{requestId}/status`
 
-Frontend:
-- Pagina: `frontend/src/pages/requests/MyRequestsPage.jsx`
-- Criacao: `frontend/src/pages/requests/CreateRequestPage.jsx`
-- Service: `frontend/src/services/requests/requestsService.js`
-- Mapper: `frontend/src/services/requests/requestMappers.js`
-- Historico visual: `RequestList`
-- Grafico: `RequestsStatusBarChart`
+Resumo do dashboard:
+- Retorna metricas
+- Retorna serie temporal de 7 dias para grafico de linha
+- Retorna historico de solicitacoes do usuario
 
-## 6. Rating Module
-
-Objetivo:
-- Permitir avaliacao de atendimento vinculada a usuario e solicitacao.
-
-Backend:
-- Entity: `RatingEntity`
-- Controller: `RatingController`
-- Service: `RatingService`
-- Repository: `RatingRepository`
-- DTOs em `backend/src/main/java/br/com/portaldocidadao/dto/rating`
-
-Campos persistidos:
-- `id`
-- `user`
-- `request`
-- `score`
-- `comment`
-- `createdAt`
-- `updatedAt`
-
-Regras:
-- Nota entre 1 e 5.
-- Avaliacao e unica por usuario + solicitacao.
-- `comment` existe no backend para evolucao futura.
-
-Endpoints:
-- `GET /api/ratings`: lista avaliacoes do usuario
-- `POST /api/ratings`: cria ou atualiza avaliacao de uma solicitacao
-
-Frontend:
-- Componente: `frontend/src/components/ratings/RatingCard.jsx`
-- Service: `frontend/src/services/ratings/ratingService.js`
-- UX: selecao de solicitacao e estrelas de 1 a 5.
-
-## 7. Profile e Settings Module
-
-Backend:
-- Controller: `UserProfileController`
-- Service: `UserProfileService`
-- DTOs em `backend/src/main/java/br/com/portaldocidadao/dto/profile`
-
-Endpoints:
-- `GET /api/profile`
-- `PUT /api/profile`
-- `GET /api/settings`
-- `PUT /api/settings`
-
-Persistencia:
-- Perfil atualiza `fullName`, `phone` e `notificationsEnabled` em `UserEntity`.
-- Configuracoes persistem `notificationsEnabled`.
-- `preferredLanguage` e `visualDensity` retornam valores preparados para evolucao futura.
-
-Frontend:
-- `/perfil`: `ProfilePage`
-- `/configuracoes`: `SettingsPage`
-- Service: `frontend/src/services/profile/profileService.js`
-
-## 8. Fluxo de Cadastro
-
-Tela:
-- Rota frontend: `/cadastro`
-- Componentes: `AuthCard` e `RegisterForm`
-
-Campos obrigatorios:
-- `fullName`
-- `email`
-- `cpf`
-- `phone`
-- `birthDate`
-- `password`
-- `confirmPassword`
-- `acceptedTerms`
-
-Campo opcional:
-- `notificationsEnabled`
-
-Fluxo:
-1. Usuario acessa `/cadastro`.
-2. Frontend aplica mascaras e validacoes locais.
-3. Frontend envia `POST /api/auth/register`.
-4. Backend valida DTO, CPF, senha e duplicidade.
-5. Backend persiste `UserEntity` no H2 com BCrypt.
-6. API retorna `ApiResponse<AuthResponse>`.
-7. Frontend redireciona para `/login`.
-
-## 9. Fluxo Visitante e Demo
-
-Visitante:
-- Botao: `Entrar Anonimamente`
-- Endpoint: `POST /api/auth/anonymous`
-- Alias legado: `POST /api/auth/visitor`
-- Cria usuario temporario real em H2 com role `VISITOR`
-- Redireciona para `/minhas-solicitacoes`
-
-Demo:
-- Botao: `Entrar em Demonstracao`
-- Credenciais: `admin@.com` / `1234`
-- Cria sessao local mockada com `userId = 0`
-- Nao representa usuario real no H2
-- Usa fallback visual quando API exige usuario real
-- Redireciona para `/minhas-solicitacoes`
-
-## 10. Estrutura de Usuario
-
-Entidade:
-- Classe: `UserEntity`
-- Tabela: `users`
-- Repository: `UserRepository`
-
-Campos:
-- `id`
-- `fullName`
-- `email`
-- `cpf`
-- `phone`
-- `birthDate`
-- `passwordHash`
-- `role`
-- `notificationsEnabled`
-- `acceptedTerms`
-- `temporary`
-- `active`
-- `lastLogin`
-- `createdAt`
-
-Roles:
-- `ADMIN`: acesso administrativo futuro
-- `CITIZEN`: cidadao autenticado
-- `VISITOR`: acesso publico limitado
-
-## 11. Minhas Solicitacoes UI
+## 9. Dashboard Enhancements
 
 Rota principal:
 - `/minhas-solicitacoes`
@@ -361,9 +335,30 @@ Composicao:
 - `Sidebar`
 - `DashboardHeader`
 - `MetricCard`
-- `RequestsStatusBarChart`
+- `RequestsStatusLineChart`
 - `RequestList`
 - `RatingCard`
+
+Grafico:
+- Bar Chart removido.
+- Novo grafico de linha com Recharts.
+- Indicadores:
+  - amarelo: pendente
+  - azul: em andamento
+  - verde: concluida
+- Tooltip elegante.
+- Legenda moderna.
+- Responsivo.
+
+Historico:
+- `Historico de Solicitacoes` redesenhado como tabela/card hibrido.
+- Exibe protocolo, titulo, categoria, avatar/responsavel, status badge, prioridade, data e andamento.
+- Hover elegante com elevacao discreta.
+- Mobile empilha colunas em cards.
+
+Filtros:
+- Botao compacto `Filtros`
+- Dropdown por status, prioridade e categoria
 
 Cards:
 - Total: neutro
@@ -371,22 +366,64 @@ Cards:
 - Em analise: fundo azul claro, icone azul escuro
 - Pendentes: fundo amarelo claro, icone amarelo escuro
 
-Filtro:
-- Botao compacto `Filtros`
-- Dropdown por status, prioridade e categoria
-- Removeu o card/campo de busca anterior
+## 10. Performance Improvements
 
-Graficos:
-- Mantido apenas Bar Chart
-- Widget/pie placeholder removido
-- Estilo mais compacto, alinhado e responsivo
+Implementado:
+- Lazy loading das paginas roteadas em `AppRoutes.jsx`
+- `Suspense` com loader leve
+- Remocao do `React.StrictMode` local para evitar efeitos duplicados em desenvolvimento
+- Cache local de `GET /api/requests/dashboard`
+- Renderizacao inicial com cache quando disponivel
+- Skeleton loading leve quando nao existe cache
+- Carregamento progressivo do dashboard
+- Auto refresh opcional por preferencia
 
-Historico:
-- Card `Historico de Solicitacoes`
-- Exibe numero, responsavel, status, categoria, data e andamento
-- Preparado para paginacao futura
+Resultado observado no build:
+- Bundle principal reduziu para aproximadamente 214,68 kB.
+- `MyRequestsPage` ficou em chunk separado com Recharts.
+- O aviso antigo de chunk unico acima de 500 kB deixou de ocorrer.
 
-## 12. Sidebar Navigation
+## 11. Rating Module
+
+Backend:
+- Entity: `RatingEntity`
+- Controller: `RatingController`
+- Service: `RatingService`
+- Repository: `RatingRepository`
+- DTOs em `backend/src/main/java/br/com/portaldocidadao/dto/rating`
+
+Endpoints:
+- `GET /api/ratings`
+- `POST /api/ratings`
+
+Regras:
+- Nota entre 1 e 5.
+- Avaliacao unica por usuario + solicitacao.
+- `comment` existe no backend para evolucao futura.
+
+Frontend:
+- Componente: `frontend/src/components/ratings/RatingCard.jsx`
+- Service: `frontend/src/services/ratings/ratingService.js`
+
+## 12. Profile Module
+
+Backend:
+- Controller: `UserProfileController`
+- Service: `UserProfileService`
+- DTOs em `backend/src/main/java/br/com/portaldocidadao/dto/profile`
+
+Endpoints:
+- `GET /api/profile`
+- `PUT /api/profile`
+
+Persistencia:
+- Perfil atualiza `fullName`, `phone` e `notificationsEnabled` em `UserEntity`.
+
+Frontend:
+- `/perfil`: `ProfilePage`
+- Service: `frontend/src/services/profile/profileService.js`
+
+## 13. Sidebar Navigation
 
 Menu atual:
 - Minhas Solicitacoes: `/minhas-solicitacoes`
@@ -394,19 +431,13 @@ Menu atual:
 - Configuracoes: `/configuracoes`
 - Perfil: `/perfil`
 
-Removidos:
-- Dashboard como item principal
-- Historico como item separado
-- Query strings de navegacao simulada
-- Menus duplicados
-
 Experiencia:
 - Item ativo por `location.pathname`
 - Hover suave
 - Icones Lucide React
 - Rodape com usuario/sessao
 
-## 13. Route Structure
+## 14. Route Structure
 
 Rotas frontend:
 - `/`: redireciona para `/login`
@@ -415,33 +446,10 @@ Rotas frontend:
 - `/dashboard`: redirecionamento legado para `/minhas-solicitacoes`
 - `/minhas-solicitacoes`: modulo principal protegido
 - `/criar-solicitacao`: criacao de solicitacao protegida
-- `/configuracoes`: configuracoes protegidas
+- `/configuracoes`: preferencias protegidas
 - `/perfil`: perfil protegido
 - `/home`: pagina inicial antiga preservada
 - `*`: pagina 404
-
-## 14. Theme System
-
-Arquivos:
-- `frontend/src/styles/theme.css`
-- `frontend/src/styles/global.css`
-
-Tokens principais:
-- `--font-sans`
-- `--color-page`
-- `--color-surface`
-- `--color-border`
-- `--color-text`
-- `--color-muted`
-- `--color-dark`
-- `--shadow-soft`
-- `--radius-md`
-- `--sidebar-width`
-
-Direcao visual:
-- SaaS institucional, compacto e limpo
-- Inspiracao em dashboards operacionais
-- Cards sem alterar tamanho/layout principal, com ajuste apenas no background dos icones por status
 
 ## 15. Organizacao Atual do Projeto
 
@@ -455,6 +463,7 @@ portal-do-cidadao/
 |       |   |-- controller/
 |       |   |-- dto/
 |       |   |   |-- auth/
+|       |   |   |-- preference/
 |       |   |   |-- profile/
 |       |   |   |-- rating/
 |       |   |   `-- request/
@@ -473,6 +482,7 @@ portal-do-cidadao/
 |   |   |   |-- dashboard/
 |   |   |   |-- ratings/
 |   |   |   `-- sidebar/
+|   |   |-- contexts/
 |   |   |-- hooks/
 |   |   |   `-- auth/
 |   |   |-- layouts/
@@ -485,6 +495,7 @@ portal-do-cidadao/
 |   |   |-- services/
 |   |   |   |-- auth/
 |   |   |   |-- dashboard/
+|   |   |   |-- preferences/
 |   |   |   |-- profile/
 |   |   |   |-- ratings/
 |   |   |   `-- requests/
@@ -513,8 +524,8 @@ REST:
 - Auth: `/api/auth`
 - Solicitacoes: `/api/requests`
 - Avaliacoes: `/api/ratings`
+- Preferencias: `/api/preferences`
 - Perfil: `/api/profile`
-- Configuracoes: `/api/settings`
 - Responses com `ApiResponse<T>`
 
 Git:
@@ -552,86 +563,73 @@ H2:
 ## 18. Revisao Tecnica Realizada em 2026-05-20
 
 Revisado:
-- Rotas frontend
-- Sidebar
-- Modulo antigo de dashboard
-- Services mockados
-- Estrutura backend de requests
+- Frontend, rotas, providers, services e CSS
+- Backend, controllers, services, repositories, DTOs e entidades
 - Persistencia H2
-- Integracao API
-- Responsividade e densidade visual
+- Performance de entrada
+- Loading inicial
+- Responsividade do dashboard
 - Documentacao `agents.md`
 
-Correcoes:
-- `/dashboard` deixou de ser rota principal e virou redirecionamento legado
-- Sidebar passou a conter apenas quatro itens reais
-- Requests ganharam controller/service/repository/DTOs completos
-- Ratings ganharam persistencia real
-- Profile/settings ganharam endpoints reais
-- Axios passou a enviar `X-User-Id`
-- Historico e avaliacao foram adicionados ao modulo principal
-- Widget placeholder antigo foi removido
-- `agents.md` foi reescrito para refletir o estado real
+Correcoes e melhorias:
+- Criado User Preferences Module persistente.
+- Substituido endpoint antigo `/api/settings` por `/api/preferences`.
+- Criados ThemeContext, ToastProvider e PreferencesProvider.
+- Adicionado tema escuro real.
+- Adicionado toast global.
+- Login anonimo melhorado com `Entrando...`.
+- Bar Chart substituido por Line Chart.
+- Historico redesenhado.
+- Lazy loading das rotas.
+- Cache local do dashboard.
+- Skeleton loading leve.
+- `agents.md` sincronizado com o estado real.
 
 ## 19. Validacoes
 
 Ultima validacao frontend:
 - `npm run lint`: passou
 - `npm run build`: passou
-- Aviso conhecido: chunk maior que 500 kB por dependencias visuais/Recharts
+- Build gerou chunks separados por rota.
+- Bundle principal observado: aproximadamente 214,68 kB gzip 72,66 kB.
+- `MyRequestsPage` ficou em chunk separado por conter Recharts.
 
 Ultima validacao backend:
 - `mvn test`: nao executado porque `mvn` nao esta disponivel no PATH local
 
 Riscos tecnicos:
-- Backend ainda nao foi compilado localmente nesta maquina por ausencia de Maven no PATH
-- JWT ainda nao existe; `X-User-Id` e uma ponte provisoria para integracao com H2
-- Sessao demo local usa `userId = 0` e nao persiste dados no H2
-- Permissoes backend de requests/ratings/profile/settings estao liberadas temporariamente ate JWT
-- Bundle frontend segue acima de 500 kB apos Recharts
+- Backend ainda nao foi compilado localmente nesta maquina por ausencia de Maven no PATH.
+- JWT ainda nao existe; `X-User-Id` e uma ponte provisoria para integracao com H2.
+- Sessao demo local usa `userId = 0` e nao persiste dados no H2.
+- Permissoes backend de requests/ratings/preferences/profile estao liberadas temporariamente ate JWT.
 
-## 20. Proximos Passos
+## 20. Futuras Melhorias Planejadas
 
-Auth:
-- Implementar JWT assinado
-- Substituir `X-User-Id` por usuario autenticado derivado do token
-- Proteger backend por roles
-- Criar logout e expiracao real
-
-Requests:
-- Criar detalhamento de solicitacao
-- Adicionar paginacao e busca persistente se necessario
-- Adicionar anexos
-- Criar fluxo administrativo de atribuicao e status
-
-Ratings:
-- Adicionar comentario no frontend
-- Exibir avaliacao existente por solicitacao
-- Criar metricas de satisfacao
-
-UI:
-- Criar `components/ui` para Button, Input, Badge e Card
-- Evoluir sidebar mobile recolhivel
-- Avaliar code splitting de Recharts
-
-Infra:
-- Adicionar Maven Wrapper
-- Adicionar Pipeline CI
-- Adicionar Docker
-- Criar documentacao OpenAPI
+- Notificacoes em tempo real
+- WebSocket para atualizacao de solicitacoes
+- Upload de anexos
+- Dashboard administrativo
+- SLA de solicitacoes
+- Chat interno entre cidadao e atendimento
+- Auditoria de acessos e alteracoes
+- OpenAPI
+- Maven Wrapper
+- Pipeline CI
+- Docker
+- Paginacao persistente do historico
+- Comentarios nas avaliacoes pelo frontend
+- Refresh token com JWT
 
 ## 21. Controle de Branches
 
 Branch atual:
+- `feature/dashboard-enhancements`
+
+Branch base:
 - `feature/requests-module`
 
 Branch alvo:
 - `develop`
-
-Branches anteriores relevantes:
-- `feature/authentication`
-- `feature/auth-module`
-- `feature/auth-ui-refinement`
 
 Merges realizados:
 - Nenhum merge automatico realizado nesta etapa.
@@ -650,49 +648,28 @@ Merges realizados:
 - Ajustados login/cadastro/dashboard para densidade visual e responsividade.
 
 2026-05-20:
-- Realizada revisao tecnica geral do projeto.
 - Criada branch `feature/requests-module`.
 - Promovido modulo principal de `Dashboard` para `Minhas Solicitacoes`.
 - Simplificada sidebar para quatro rotas reais.
-- Criadas rotas `/minhas-solicitacoes`, `/criar-solicitacao`, `/configuracoes` e `/perfil`.
 - Criado Request Module persistente.
 - Criado Rating Module persistente.
-- Criado Profile/Settings Module.
+- Criado Profile Module.
 - Criado filtro compacto por status, prioridade e categoria.
-- Mantido apenas Bar Chart.
-- Criado historico de solicitacoes abaixo do grafico.
-- Criado card de avaliacao de atendimento.
-- Removido widget placeholder antigo.
+- Criado historico de solicitacoes e card de avaliacao.
+- Criada branch `feature/dashboard-enhancements`.
+- Criado User Preferences Module.
+- Criados ThemeContext, ToastProvider e PreferencesProvider.
+- Implementado modo escuro real.
+- Implementado toast de sucesso no login.
+- Melhorado botao de login anonimo.
+- Substituido Bar Chart por Line Chart.
+- Redesenhado historico de solicitacoes.
+- Otimizado carregamento com lazy loading, cache e skeleton.
 - Validado frontend com lint e build.
 - Backend nao validado por indisponibilidade de Maven no PATH.
 
 ## 23. Historico de Commits
 
-- `9d7e889` - `chore(project): scaffold portal infrastructure` - 2026-05-14 - Codex
-- `758d2f5` - `docs(project): document initial governance` - 2026-05-14 - Codex
-- `cfccdb3` - `docs(project): update technical history` - 2026-05-14 - Codex
-- `91b9933` - `docs(project): clarify commit tracking` - 2026-05-14 - Codex
-- `fe50678` - `initial commit` - 2026-05-14 - Codex
-- `35e6041` - `feat(user): add cpf and phone persistence` - 2026-05-14 - Codex
-- `21d5607` - `feat(visitor): implement anonymous access flow` - 2026-05-14 - Codex
-- `2c6ed51` - `feat(frontend): add auth cards and validations` - 2026-05-14 - Codex
-- `0d386a2` - `docs(project): update agents.md auth flow` - 2026-05-14 - Codex
-- `a8848a1` - `feat(auth): create complete registration form` - 2026-05-14 - Codex
-- `a7f2fa1` - `docs(project): update agents.md auth flow` - 2026-05-14 - Codex
-- `529765b` - `feat(auth): persist login access on h2` - 2026-05-14 - Codex
-- `8fd2a28` - `feat(requests): prepare service request module` - 2026-05-14 - Codex
-- `ef52729` - `feat(auth): refine login interface` - 2026-05-14 - Codex
-- `55c8e8b` - `feat(routes): configure root redirect to login` - 2026-05-14 - Codex
-- `de1ef2d` - `feat(dashboard): create provisional requests dashboard` - 2026-05-14 - Codex
-- `1603c4b` - `docs(project): update agents.md dashboard structure` - 2026-05-14 - Codex
-- `2215631` - `feat(branding): create portal logo identity` - 2026-05-14 - Codex
-- `04253e2` - `feat(demo): add demo access login` - 2026-05-14 - Codex
-- `9b05f4d` - `feat(sidebar): add vertical navigation menu` - 2026-05-14 - Codex
-- `045d42f` - `refactor(dashboard): optimize dashboard cards` - 2026-05-14 - Codex
-- `6a9dbab` - `docs(project): update agents.md ui improvements` - 2026-05-14 - Codex
-- `5838b37` - `feat(auth): add demo login access` - 2026-05-14 - Codex
-- `7864963` - `refactor(ui): remove unnecessary scroll behavior` - 2026-05-14 - Codex
-- `df0fd20` - `refactor(register): optimize registration form layout` - 2026-05-14 - Codex
 - `b48203b` - `feat(requests): create requests module structure` - 2026-05-20 - Codex
 - `a16c726` - `feat(rating): create service rating module` - 2026-05-20 - Codex
 - `b428216` - `feat(api): implement request persistence` - 2026-05-20 - Codex
@@ -700,6 +677,15 @@ Merges realizados:
 - `64efc79` - `feat(ui): improve requests dashboard cards` - 2026-05-20 - Codex
 - `75047dc` - `refactor(charts): simplify dashboard analytics` - 2026-05-20 - Codex
 - `e829be7` - `refactor(project): review and reorganize application structure` - 2026-05-20 - Codex
+- `b844651` - `docs(project): fully synchronize agents.md` - 2026-05-20 - Codex
+- `33a55ef` - `feat(settings): create functional user preferences` - 2026-05-20 - Codex
+- `edb5f13` - `feat(theme): implement real dark mode` - 2026-05-20 - Codex
+- `a20ee00` - `feat(toast): implement global notification system` - 2026-05-20 - Codex
+- `4fd039d` - `feat(auth): improve anonymous login feedback` - 2026-05-20 - Codex
+- `08a14b6` - `feat(chart): replace bar chart with line chart` - 2026-05-20 - Codex
+- `7c4bdef` - `feat(history): redesign request history layout` - 2026-05-20 - Codex
+- `efd6369` - `refactor(performance): optimize dashboard loading` - 2026-05-20 - Codex
+- `08f650e` - `refactor(ui): improve dashboard responsiveness` - 2026-05-20 - Codex
 
 Observacao:
-- O commit que atualiza esta propria documentacao pode aparecer apenas na proxima manutencao do historico.
+- O commit que altera esta propria documentacao aparece apenas na proxima manutencao do historico.
