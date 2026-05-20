@@ -25,7 +25,7 @@ function LoginPage() {
       token: 'demo-local-admin-session',
     });
 
-    navigate('/dashboard', { state: { message } });
+    navigate('/minhas-solicitacoes', { state: { message } });
   };
 
   const handleLogin = async (event) => {
@@ -42,7 +42,7 @@ function LoginPage() {
     try {
       const response = await loginUser(credentials);
       storeAuth(response.data);
-      navigate('/dashboard', { state: { message: 'Login realizado com sucesso.' } });
+      navigate('/minhas-solicitacoes', { state: { message: 'Login realizado com sucesso.' } });
     } catch (requestError) {
       setError(requestError.response?.data?.message ?? 'Email ou senha invalidos.');
     } finally {
@@ -61,7 +61,7 @@ function LoginPage() {
     try {
       const response = await createVisitorSession();
       storeAuth(response.data);
-      navigate('/dashboard', { state: { message: 'Voce entrou como visitante.' } });
+      navigate('/minhas-solicitacoes', { state: { message: 'Voce entrou como visitante.' } });
     } catch {
       setError('Nao foi possivel iniciar o acesso anonimo agora.');
     } finally {

@@ -4,7 +4,10 @@ import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import ProtectedRoute from '@/routes/ProtectedRoute.jsx';
 import LoginPage from '@/pages/auth/LoginPage.jsx';
 import RegisterPage from '@/pages/auth/RegisterPage.jsx';
-import DashboardPage from '@/pages/dashboard/DashboardPage.jsx';
+import CreateRequestPage from '@/pages/requests/CreateRequestPage.jsx';
+import MyRequestsPage from '@/pages/requests/MyRequestsPage.jsx';
+import ProfilePage from '@/pages/profile/ProfilePage.jsx';
+import SettingsPage from '@/pages/settings/SettingsPage.jsx';
 
 function AppRoutes() {
   return (
@@ -13,11 +16,36 @@ function AppRoutes() {
       <Route path="/home" element={<HomePage />} />
       <Route path="/cadastro" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/dashboard" element={<Navigate replace to="/minhas-solicitacoes" />} />
       <Route
-        path="/dashboard"
+        path="/minhas-solicitacoes"
         element={
           <ProtectedRoute>
-            <DashboardPage />
+            <MyRequestsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/criar-solicitacao"
+        element={
+          <ProtectedRoute>
+            <CreateRequestPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/configuracoes"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/perfil"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />
