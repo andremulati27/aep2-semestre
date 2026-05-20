@@ -2,12 +2,31 @@ import api from '@/services/api.js';
 import { getDashboardSummary } from '@/services/dashboard/dashboardService.js';
 import { mapDashboard, mapRequest } from '@/services/requests/requestMappers.js';
 
+const REQUESTS_DASHBOARD_CACHE_KEY = 'portal.requests.dashboard';
+
+export function getCachedRequestsDashboard() {
+  const rawDashboard = localStorage.getItem(REQUESTS_DASHBOARD_CACHE_KEY);
+
+  if (!rawDashboard) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(rawDashboard);
+  } catch {
+    localStorage.removeItem(REQUESTS_DASHBOARD_CACHE_KEY);
+    return null;
+  }
+}
+
 export async function getRequestsDashboard() {
   try {
     const response = await api.get('/requests/dashboard');
-    return mapDashboard(response.data.data);
+    const dashboard = mapDashboard(response.data.data);
+    localStorage.setItem(REQUESTS_DASHBOARD_CACHE_KEY, JSON.stringify(dashboard));
+    return dashboard;
   } catch {
-    return getDashboardSummary();
+    return getCachedRequestsDashboard() ?? getDashboardSummary();
   }
 }
 
