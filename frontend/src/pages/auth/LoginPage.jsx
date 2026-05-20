@@ -2,12 +2,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { MonitorPlay } from 'lucide-react';
 import AuthCard from '@/components/auth/AuthCard.jsx';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
+import { useToast } from '@/contexts/ToastContext.jsx';
 import { storeAuth } from '@/services/auth/authStorage.js';
 import { createVisitorSession, loginUser } from '@/services/auth/authService.js';
 
 function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { syncPreferences } = usePreferences();
+  const { showToast } = useToast();
   const [credentials, setCredentials] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -25,6 +29,7 @@ function LoginPage() {
       token: 'demo-local-admin-session',
     });
 
+    showToast('Login realizado com sucesso!');
     navigate('/minhas-solicitacoes', { state: { message } });
   };
 
@@ -42,6 +47,8 @@ function LoginPage() {
     try {
       const response = await loginUser(credentials);
       storeAuth(response.data);
+      await syncPreferences();
+      showToast('Login realizado com sucesso!');
       navigate('/minhas-solicitacoes', { state: { message: 'Login realizado com sucesso.' } });
     } catch (requestError) {
       setError(requestError.response?.data?.message ?? 'Email ou senha invalidos.');
@@ -61,6 +68,8 @@ function LoginPage() {
     try {
       const response = await createVisitorSession();
       storeAuth(response.data);
+      await syncPreferences();
+      showToast('Login realizado com sucesso!');
       navigate('/minhas-solicitacoes', { state: { message: 'Voce entrou como visitante.' } });
     } catch {
       setError('Nao foi possivel iniciar o acesso anonimo agora.');
@@ -121,7 +130,7 @@ function LoginPage() {
         onClick={handleVisitorAccess}
         type="button"
       >
-        {isVisitorLoading ? 'Iniciando acesso...' : 'Entrar Anonimamente'}
+        {isVisitorLoading ? 'Entrando...' : 'Entrar Anonimamente'}
       </button>
 
       <button className="btn btn-demo w-100 mt-3" onClick={handleDemoAccess} type="button">
