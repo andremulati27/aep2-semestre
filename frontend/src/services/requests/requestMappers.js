@@ -46,10 +46,7 @@ export function mapDashboard(summary) {
       ...metric,
       icon: iconMap[metric.id] ?? Inbox,
     })),
-    statusChart: summary.statusChart.map((item) => ({
-      status: statusMap[item.status]?.label ?? item.status,
-      total: item.total,
-    })),
+    statusChart: summary.statusChart,
     requests: summary.requests.map(mapRequest),
   };
 }

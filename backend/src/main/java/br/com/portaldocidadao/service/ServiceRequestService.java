@@ -3,9 +3,9 @@ package br.com.portaldocidadao.service;
 import br.com.portaldocidadao.dto.request.ServiceRequestCreateRequest;
 import br.com.portaldocidadao.dto.request.ServiceRequestDashboardResponse;
 import br.com.portaldocidadao.dto.request.ServiceRequestMetricResponse;
-import br.com.portaldocidadao.dto.request.ServiceRequestStatusCountResponse;
 import br.com.portaldocidadao.dto.request.ServiceRequestStatusUpdateRequest;
 import br.com.portaldocidadao.dto.request.ServiceRequestSummaryResponse;
+import br.com.portaldocidadao.dto.request.ServiceRequestTrendResponse;
 import br.com.portaldocidadao.entity.RequestStatus;
 import br.com.portaldocidadao.entity.ServiceRequestEntity;
 import br.com.portaldocidadao.entity.UserEntity;
@@ -17,12 +17,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ServiceRequestService {
+
+    private static final DateTimeFormatter CHART_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM");
 
     private final ServiceRequestRepository serviceRequestRepository;
     private final UserRepository userRepository;
@@ -47,9 +49,7 @@ public class ServiceRequestService {
                         new ServiceRequestMetricResponse("completed", "Concluidas", completed + " finalizadas", completed),
                         new ServiceRequestMetricResponse("review", "Em analise", review + " em triagem", review)
                 ),
-                Arrays.stream(RequestStatus.values())
-                        .map(status -> new ServiceRequestStatusCountResponse(status, countByStatus(requests, status)))
-                        .toList(),
+                buildTrend(requests),
                 requests
         );
     }
@@ -108,6 +108,27 @@ public class ServiceRequestService {
     private long countByStatus(List<ServiceRequestSummaryResponse> requests, RequestStatus status) {
         return requests.stream()
                 .filter(request -> request.status() == status)
+                .count();
+    }
+
+    private List<ServiceRequestTrendResponse> buildTrend(List<ServiceRequestSummaryResponse> requests) {
+        LocalDateTime now = LocalDateTime.now();
+
+        return java.util.stream.IntStream.rangeClosed(0, 6)
+                .mapToObj(dayOffset -> now.minusDays(6L - dayOffset).toLocalDate())
+                .map(day -> new ServiceRequestTrendResponse(
+                        CHART_DATE_FORMAT.format(day),
+                        countByDayAndStatus(requests, day, RequestStatus.PENDENTE),
+                        countByDayAndStatus(requests, day, RequestStatus.EM_ANALISE),
+                        countByDayAndStatus(requests, day, RequestStatus.CONCLUIDO)
+                ))
+                .toList();
+    }
+
+    private long countByDayAndStatus(List<ServiceRequestSummaryResponse> requests, java.time.LocalDate day, RequestStatus status) {
+        return requests.stream()
+                .filter(request -> request.status() == status)
+                .filter(request -> request.createdAt() != null && request.createdAt().toLocalDate().equals(day))
                 .count();
     }
 

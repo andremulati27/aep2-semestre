@@ -9,10 +9,13 @@ export function getDashboardSummary() {
       { id: 'review', icon: ChartBar, label: 'Em analise', trend: '6 em triagem', value: 6 },
     ],
     statusChart: [
-      { status: 'Concluidas', total: 11 },
-      { status: 'Pendentes', total: 7 },
-      { status: 'Analise', total: 6 },
-      { status: 'Canceladas', total: 2 },
+      { date: '14/05', pending: 2, inProgress: 1, completed: 1 },
+      { date: '15/05', pending: 3, inProgress: 2, completed: 2 },
+      { date: '16/05', pending: 4, inProgress: 3, completed: 3 },
+      { date: '17/05', pending: 3, inProgress: 4, completed: 5 },
+      { date: '18/05', pending: 5, inProgress: 4, completed: 7 },
+      { date: '19/05', pending: 6, inProgress: 5, completed: 9 },
+      { date: '20/05', pending: 7, inProgress: 6, completed: 11 },
     ],
     requests: [
       {

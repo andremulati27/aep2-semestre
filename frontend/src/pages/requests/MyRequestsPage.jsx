@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import RequestsStatusBarChart from '@/charts/RequestsStatusBarChart.jsx';
+import RequestsStatusLineChart from '@/charts/RequestsStatusLineChart.jsx';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.jsx';
 import MetricCard from '@/components/dashboard/MetricCard.jsx';
 import RequestList from '@/components/dashboard/RequestList.jsx';
 import RatingCard from '@/components/ratings/RatingCard.jsx';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { getStoredAuth } from '@/services/auth/authStorage.js';
-import { getRequestsDashboard } from '@/services/requests/requestsService.js';
+import { getCachedRequestsDashboard, getRequestsDashboard } from '@/services/requests/requestsService.js';
 
 const defaultDashboard = {
   metrics: [],
@@ -15,9 +16,10 @@ const defaultDashboard = {
 };
 
 function MyRequestsPage() {
-  const [dashboard, setDashboard] = useState(defaultDashboard);
+  const [dashboard, setDashboard] = useState(() => getCachedRequestsDashboard() ?? defaultDashboard);
   const [filters, setFilters] = useState({ category: 'all', priority: 'all', status: 'all' });
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => !getCachedRequestsDashboard());
+  const { preferences } = usePreferences();
   const auth = getStoredAuth();
 
   useEffect(() => {
@@ -40,12 +42,25 @@ function MyRequestsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!preferences.autoRefresh) {
+      return undefined;
+    }
+
+    const refreshTimer = window.setInterval(() => {
+      getRequestsDashboard().then(setDashboard);
+    }, 30000);
+
+    return () => window.clearInterval(refreshTimer);
+  }, [preferences.autoRefresh]);
+
   const categories = useMemo(
     () => [...new Set(dashboard.requests.map((request) => request.category))],
     [dashboard.requests],
   );
 
-  const filteredRequests = dashboard.requests.filter((request) => {
+  const visibleRequests = preferences.showRecentHistory ? dashboard.requests : [];
+  const filteredRequests = visibleRequests.filter((request) => {
     const statusMatches = filters.status === 'all' || request.statusKey === filters.status;
     const priorityMatches = filters.priority === 'all' || request.priorityKey === filters.priority;
     const categoryMatches = filters.category === 'all' || request.category === filters.category;
@@ -79,12 +94,16 @@ function MyRequestsPage() {
         ))}
       </section>
 
-      {isLoading ? (
-        <section className="dashboard-panel dashboard-loading">Carregando solicitacoes...</section>
+      {isLoading && dashboard.requests.length === 0 ? (
+        <section className="dashboard-skeleton" aria-label="Carregando solicitacoes">
+          <span />
+          <span />
+          <span />
+        </section>
       ) : (
         <>
           <section className="dashboard-grid">
-            <RequestsStatusBarChart data={dashboard.statusChart} />
+            <RequestsStatusLineChart data={dashboard.statusChart} />
             <RatingCard requests={dashboard.requests} />
           </section>
 

@@ -4,7 +4,7 @@ import java.util.List;
 
 public record ServiceRequestDashboardResponse(
         List<ServiceRequestMetricResponse> metrics,
-        List<ServiceRequestStatusCountResponse> statusChart,
+        List<ServiceRequestTrendResponse> statusChart,
         List<ServiceRequestSummaryResponse> requests
 ) {
 }
