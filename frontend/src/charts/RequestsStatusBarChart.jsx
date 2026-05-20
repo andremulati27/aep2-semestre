@@ -10,8 +10,8 @@ function RequestsStatusBarChart({ data }) {
 
       <div className="chart-frame">
         <ResponsiveContainer height="100%" width="100%">
-          <BarChart data={data} margin={{ bottom: 0, left: -18, right: 10, top: 4 }}>
-            <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" vertical={false} />
+          <BarChart data={data} margin={{ bottom: 0, left: -14, right: 8, top: 6 }}>
+            <CartesianGrid stroke="#edf0f4" strokeDasharray="3 3" vertical={false} />
             <XAxis axisLine={false} dataKey="status" tick={{ fill: '#667085', fontSize: 12 }} tickLine={false} />
             <YAxis allowDecimals={false} axisLine={false} tick={{ fill: '#667085', fontSize: 12 }} tickLine={false} />
             <Tooltip
@@ -24,7 +24,7 @@ function RequestsStatusBarChart({ data }) {
               }}
               cursor={{ fill: 'rgba(148, 163, 184, 0.12)' }}
             />
-            <Bar barSize={34} dataKey="total" fill="#202632" radius={[6, 6, 0, 0]} />
+            <Bar barSize={30} dataKey="total" fill="#202632" radius={[5, 5, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
