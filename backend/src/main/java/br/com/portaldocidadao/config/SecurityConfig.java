@@ -20,7 +20,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/health", "/api/auth/**", "/h2-console/**").permitAll()
+                        .requestMatchers(
+                                "/api/health",
+                                "/api/auth/**",
+                                "/api/requests/**",
+                                "/api/ratings/**",
+                                "/api/profile",
+                                "/api/settings",
+                                "/h2-console/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
