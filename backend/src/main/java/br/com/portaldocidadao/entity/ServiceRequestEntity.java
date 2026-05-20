@@ -45,6 +45,15 @@ public class ServiceRequestEntity {
     @Column(nullable = false, length = 80)
     private String category;
 
+    @Column(nullable = false, length = 160)
+    private String location;
+
+    @Column(nullable = false, length = 80)
+    private String occurrenceType;
+
+    @Column(length = 800)
+    private String observations;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private RequestStatus status;

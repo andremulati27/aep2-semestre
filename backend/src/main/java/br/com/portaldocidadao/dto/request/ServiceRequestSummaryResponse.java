@@ -10,9 +10,13 @@ public record ServiceRequestSummaryResponse(
         String title,
         String description,
         String category,
+        String location,
+        String occurrenceType,
+        String observations,
         RequestStatus status,
         String assignedTo,
         RequestPriority priority,
+        int attachmentsCount,
         int progress,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
