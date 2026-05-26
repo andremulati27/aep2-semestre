@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,5 +45,15 @@ public class AuthController {
     @PostMapping("/visitor")
     public ResponseEntity<ApiResponse<AuthResponse>> visitor() {
         return anonymous();
+    }
+
+    @GetMapping("/session")
+    public ResponseEntity<ApiResponse<AuthResponse>> session(@RequestHeader("X-User-Id") Long userId) {
+        return ResponseEntity.ok(ApiResponse.success("Sessao carregada", authService.session(userId)));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout() {
+        return ResponseEntity.ok(ApiResponse.success("Logout realizado com sucesso", null));
     }
 }

@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { MonitorPlay } from 'lucide-react';
 import AuthCard from '@/components/auth/AuthCard.jsx';
 import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
@@ -17,30 +16,9 @@ function LoginPage() {
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [isVisitorLoading, setIsVisitorLoading] = useState(false);
 
-  const createDemoSession = (message = 'Modo demonstracao iniciado.') => {
-    storeAuth({
-      userId: 0,
-      fullName: 'Admin Demo',
-      email: 'admin@.com',
-      role: 'VISITOR',
-      temporary: true,
-      active: true,
-      lastLogin: new Date().toISOString(),
-      token: 'demo-local-admin-session',
-    });
-
-    showToast('Login realizado com sucesso!');
-    navigate('/minhas-solicitacoes', { state: { message } });
-  };
-
   const handleLogin = async (event) => {
     event.preventDefault();
     setError('');
-
-    if (credentials.email.trim() === 'admin@.com' && credentials.password === '1234') {
-      createDemoSession('Acesso de demonstracao iniciado.');
-      return;
-    }
 
     setIsLoginLoading(true);
 
@@ -55,10 +33,6 @@ function LoginPage() {
     } finally {
       setIsLoginLoading(false);
     }
-  };
-
-  const handleDemoAccess = () => {
-    createDemoSession();
   };
 
   const handleVisitorAccess = async () => {
@@ -119,11 +93,6 @@ function LoginPage() {
         </button>
       </form>
 
-      <div className="demo-hint">
-        <span>Acesso de demonstracao disponivel</span>
-        <strong>admin@.com / 1234</strong>
-      </div>
-
       <button
         className="btn btn-outline-dark w-100 mt-3"
         disabled={isVisitorLoading}
@@ -131,11 +100,6 @@ function LoginPage() {
         type="button"
       >
         {isVisitorLoading ? 'Entrando...' : 'Entrar Anonimamente'}
-      </button>
-
-      <button className="btn btn-demo w-100 mt-3" onClick={handleDemoAccess} type="button">
-        <MonitorPlay aria-hidden="true" size={17} />
-        Entrar em Demonstracao
       </button>
 
       <Link className="btn btn-link auth-create-link" to="/cadastro">

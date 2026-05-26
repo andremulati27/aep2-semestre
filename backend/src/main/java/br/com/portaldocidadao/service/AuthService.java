@@ -104,6 +104,22 @@ public class AuthService {
         return toResponse(savedVisitor);
     }
 
+    @Transactional(readOnly = true)
+    public AuthResponse session(Long userId) {
+        if (userId == null) {
+            throw new BusinessException("Sessao invalida");
+        }
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException("Sessao invalida"));
+
+        if (!user.isActive()) {
+            throw new BusinessException("Usuario inativo");
+        }
+
+        return toResponse(user);
+    }
+
     private void ensureUniqueUser(String email, String cpf) {
         if (userRepository.existsByEmail(email)) {
             throw new BusinessException("Ja existe uma conta cadastrada com este email");
