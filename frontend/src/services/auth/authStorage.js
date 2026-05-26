@@ -1,4 +1,9 @@
 const AUTH_STORAGE_KEY = 'portal.auth';
+const AUTH_CHANGED_EVENT = 'portal:auth-changed';
+
+function notifyAuthChanged() {
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+}
 
 export function getStoredAuth() {
   const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY) ?? sessionStorage.getItem(AUTH_STORAGE_KEY);
@@ -8,12 +13,17 @@ export function getStoredAuth() {
   }
 
   try {
-      return JSON.parse(rawAuth);
+    return JSON.parse(rawAuth);
   } catch {
     localStorage.removeItem(AUTH_STORAGE_KEY);
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    notifyAuthChanged();
     return null;
   }
+}
+
+export function getAuthStorageMode() {
+  return localStorage.getItem(AUTH_STORAGE_KEY) ? 'local' : 'session';
 }
 
 export function storeAuth(authData, keepLogged = true) {
@@ -22,6 +32,7 @@ export function storeAuth(authData, keepLogged = true) {
 
   fallbackStorage.removeItem(AUTH_STORAGE_KEY);
   storage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
+  notifyAuthChanged();
 }
 
 export function persistAuthStorageMode(keepLogged) {
@@ -40,7 +51,7 @@ export function updateStoredAuth(patch) {
   }
 
   const nextAuth = { ...auth, ...patch };
-  const keepLogged = Boolean(localStorage.getItem(AUTH_STORAGE_KEY));
+  const keepLogged = getAuthStorageMode() === 'local';
   storeAuth(nextAuth, keepLogged);
   return nextAuth;
 }
@@ -48,4 +59,7 @@ export function updateStoredAuth(patch) {
 export function clearAuth() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
   sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  notifyAuthChanged();
 }
+
+export { AUTH_CHANGED_EVENT };
