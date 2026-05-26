@@ -48,7 +48,7 @@ public class AuthController {
     }
 
     @GetMapping("/session")
-    public ResponseEntity<ApiResponse<AuthResponse>> session(@RequestHeader("X-User-Id") Long userId) {
+    public ResponseEntity<ApiResponse<AuthResponse>> session(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
         return ResponseEntity.ok(ApiResponse.success("Sessao carregada", authService.session(userId)));
     }
 
