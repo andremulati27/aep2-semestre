@@ -54,12 +54,20 @@ export function PreferencesProvider({ children }) {
         return optimisticPreferences;
       }
 
-      const savedPreferences = await updatePreferences(patch);
-      setPreferences(savedPreferences);
-      setTheme(savedPreferences.darkMode ? 'dark' : 'light');
-      document.documentElement.dataset.compact = String(savedPreferences.compactMode);
-      persistAuthStorageMode(savedPreferences.keepLogged);
-      return savedPreferences;
+      try {
+        const savedPreferences = await updatePreferences(patch);
+        setPreferences(savedPreferences);
+        setTheme(savedPreferences.darkMode ? 'dark' : 'light');
+        document.documentElement.dataset.compact = String(savedPreferences.compactMode);
+        persistAuthStorageMode(savedPreferences.keepLogged);
+        return savedPreferences;
+      } catch (error) {
+        setPreferences(preferences);
+        setTheme(preferences.darkMode ? 'dark' : 'light');
+        document.documentElement.dataset.compact = String(preferences.compactMode);
+        persistAuthStorageMode(preferences.keepLogged);
+        throw error;
+      }
     },
     [preferences, setTheme],
   );

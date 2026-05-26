@@ -1,4 +1,5 @@
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
+import { useState } from 'react';
 import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
 
@@ -26,11 +27,20 @@ const preferenceGroups = [
 function SettingsPage() {
   const { isPreferencesLoading, preferences, savePreferences } = usePreferences();
   const { showToast } = useToast();
+  const [savingKey, setSavingKey] = useState('');
 
   const handleToggle = async (key) => {
     const nextValue = !preferences[key];
-    await savePreferences({ [key]: nextValue });
-    showToast('Preferencia atualizada.');
+    setSavingKey(key);
+
+    try {
+      await savePreferences({ [key]: nextValue });
+      showToast('Preferencia atualizada.');
+    } catch {
+      showToast('Nao foi possivel salvar a preferencia.', 'error');
+    } finally {
+      setSavingKey('');
+    }
   };
 
   return (
@@ -57,11 +67,11 @@ function SettingsPage() {
                   <button
                     aria-pressed={Boolean(preferences[key])}
                     className={`switch-control ${preferences[key] ? 'is-on' : ''}`}
-                    disabled={isPreferencesLoading}
+                    disabled={isPreferencesLoading || Boolean(savingKey)}
                     onClick={() => handleToggle(key)}
                     type="button"
                   >
-                    <span />
+                    <span className={savingKey === key ? 'is-saving' : ''} />
                   </button>
                 </div>
               ))}
