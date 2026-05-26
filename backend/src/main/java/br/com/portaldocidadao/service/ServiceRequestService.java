@@ -78,6 +78,12 @@ public class ServiceRequestService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public ServiceRequestSummaryResponse getById(Long userId, Long requestId) {
+        UserEntity user = findUser(userId);
+        return toSummary(findOwnedRequest(user, requestId));
+    }
+
     @Transactional
     public ServiceRequestSummaryResponse create(Long userId, ServiceRequestCreateRequest request) {
         UserEntity user = findUser(userId);
