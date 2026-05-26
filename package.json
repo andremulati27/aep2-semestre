@@ -1,0 +1,14 @@
+{
+  "name": "portal-do-cidadao",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --timestamp-format \"HH:mm:ss\" -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && mvnw.cmd spring-boot:run",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "install:all": "npm install --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

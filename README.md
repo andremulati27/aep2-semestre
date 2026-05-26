@@ -1,11 +1,11 @@
-# Portal do Cidadao
+# Portal do Cidadão
 
-Sistema para abertura, acompanhamento e gestao de solicitacoes de servicos publicos.
+Sistema para abertura, acompanhamento e gestão de solicitações de serviços públicos.
 
 ## Stack
 
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
-- Backend: Spring Boot, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
+- Backend: Spring Boot, Java 21, Maven Wrapper, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
 - Banco de dados: H2 local
 
 ## Estrutura
@@ -14,13 +14,27 @@ Sistema para abertura, acompanhamento e gestao de solicitacoes de servicos publi
 portal-do-cidadao/
 ├── frontend/
 ├── backend/
+├── package.json
 ├── agents.md
 └── README.md
 ```
 
 ## Como executar
 
-### Frontend
+### Execução unificada
+
+```bash
+npm install
+npm run dev
+```
+
+Frontend: `http://localhost:5173`
+
+API: `http://localhost:8080/api`
+
+Console H2: `http://localhost:8080/h2-console`
+
+### Frontend separado
 
 ```bash
 cd frontend
@@ -28,15 +42,15 @@ npm install
 npm run dev
 ```
 
-Aplicacao: `http://localhost:5173`
+Aplicação: `http://localhost:5173`
 
-### Backend
+### Backend separado
 
-Instale Java 21 e Maven antes de executar.
+Instale Java 21 antes de executar. O Maven Wrapper já está incluído.
 
 ```bash
 cd backend
-mvn spring-boot:run
+mvnw.cmd spring-boot:run
 ```
 
 API: `http://localhost:8080/api`
@@ -46,7 +60,7 @@ Console H2: `http://localhost:8080/h2-console`
 Credenciais H2 locais:
 
 - JDBC URL: `jdbc:h2:mem:portalcidadao`
-- Usuario: `sa`
+- Usuário: `sa`
 - Senha: vazia
 
 ## Git Flow

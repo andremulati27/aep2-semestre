@@ -1,29 +1,42 @@
+import { Link, useLocation } from 'react-router-dom';
+
 function HomePage() {
+  const location = useLocation();
+
   return (
     <main className="min-vh-100 bg-body-tertiary">
       <nav className="navbar navbar-expand-lg bg-white border-bottom">
-        <div className="container">
-          <span className="navbar-brand fw-semibold">Portal do Cidadao</span>
+        <div className="container gap-3">
+          <span className="navbar-brand fw-semibold">Portal do Cidadão</span>
+          <div className="d-flex gap-2 ms-auto">
+            <Link className="btn btn-outline-secondary btn-sm" to="/login">
+              Entrar
+            </Link>
+            <Link className="btn btn-dark btn-sm" to="/cadastro">
+              Criar conta
+            </Link>
+          </div>
         </div>
       </nav>
 
       <section className="container py-5">
+        {location.state?.message && <div className="alert alert-success">{location.state.message}</div>}
         <div className="row align-items-center g-4">
           <div className="col-lg-7">
             <p className="text-uppercase text-primary fw-semibold small mb-2">
-              Servicos publicos digitais
+              Serviços públicos digitais
             </p>
-            <h1 className="display-5 fw-bold mb-3">Acompanhe solicitacoes em um so lugar</h1>
+            <h1 className="display-5 fw-bold mb-3">Acompanhe solicitações em um só lugar</h1>
             <p className="lead text-secondary mb-4">
-              Estrutura inicial pronta para receber os fluxos de cidadaos e administradores.
+              Estrutura inicial pronta para receber os fluxos de cidadãos e administradores.
             </p>
             <div className="d-flex gap-2 flex-wrap">
               <button className="btn btn-primary" type="button">
-                Abrir solicitacao
+                Abrir solicitação
               </button>
-              <button className="btn btn-outline-secondary" type="button">
+              <Link className="btn btn-outline-secondary" to="/login">
                 Acompanhar status
-              </button>
+              </Link>
             </div>
           </div>
 

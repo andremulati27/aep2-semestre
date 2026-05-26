@@ -1,333 +1,530 @@
-# Portal do Cidadao - Gestao Tecnica
+# Portal do Cidadão - Gestão Técnica
 
-## 1. Visao Geral do Projeto
+## 1. Visão Geral
 
-O Portal do Cidadao e um sistema para solicitacoes de servicos publicos. Cidadaos poderao abrir solicitacoes, acompanhar status, visualizar historico, editar perfil e receber atualizacoes. Administradores poderao gerenciar solicitacoes, atualizar status, visualizar dashboards e gerenciar usuarios.
+O Portal do Cidadão é um sistema funcional para solicitações de serviços públicos. A aplicação opera com dados reais via API e H2: cadastro, login, sessão local, logout, solicitações, métricas, gráfico, histórico, anexos, avaliações, perfil, avatar e preferências.
 
-Stack utilizada:
+Stack:
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
-- Backend: Spring Boot, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
-- Banco de dados: H2 local inicialmente
-- IDE alvo: VS Code
+- Gráficos e ícones: Recharts, Lucide React
+- Backend: Spring Boot, Java 21, Maven Wrapper, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
+- Banco: H2 em memória para desenvolvimento local
+- Runtime raiz: `npm run dev` com `concurrently`
 
 Arquitetura:
-- Monorepo com modulos `frontend` e `backend`
-- Frontend SPA organizado por paginas, componentes, servicos, hooks e rotas
+- Monorepo com `frontend` e `backend`
+- Frontend SPA modular com pages, components, services, contexts, routes, layouts e styles
 - Backend REST em camadas: controller, service, repository, dto, entity, exception e config
-- Banco H2 em memoria para desenvolvimento local
+- Responses padronizados com `ApiResponse<T>`
+- Persistência real em H2 para usuários, acessos, solicitações, anexos, avaliações e preferências
+- Upload local modular em `backend/uploads/requests` e `backend/uploads/avatars`
 
-Estrutura das pastas:
-- `frontend/`: aplicacao React com Vite
-- `backend/`: API Spring Boot
-- `agents.md`: centro de gestao tecnica do projeto
-- `README.md`: instrucoes gerais de uso
+## 2. System Stabilization
 
-## 2. Checklist Geral do Projeto
+Estabilizado nesta etapa:
+- Crash pós-login corrigido com revalidação real de sessão em rotas protegidas.
+- Sessões antigas ou inválidas são limpas automaticamente.
+- Layout passa a reagir a mudanças de autenticação no storage.
+- Axios limpa sessão local em respostas `401` ou `403`.
+- Backend responde sessão inválida de forma padronizada.
+- Fluxo real validado ponta a ponta com cadastro, login, dashboard, criação de solicitação, upload, preferências e perfil.
+
+Estado atual:
+- Sistema roda com frontend e backend por um único comando na raiz.
+- H2 sobe junto com o backend Spring Boot.
+- APIs reais respondem via backend e via proxy do Vite.
+- Textos e responses foram padronizados em UTF-8 com acentos.
+
+## 3. Unified Execution
+
+Arquivos:
+- `package.json`
+- `package-lock.json`
+- `backend/mvnw`
+- `backend/mvnw.cmd`
+- `backend/.mvn/wrapper/maven-wrapper.properties`
+- `backend/.mvn/wrapper/maven-wrapper.jar`
+
+Scripts raiz:
+```bash
+npm install
+npm run dev
+```
+
+O script `dev` inicia:
+- Backend: `cd backend && mvnw.cmd spring-boot:run`
+- Frontend: `npm --prefix frontend run dev`
+
+Melhorias:
+- Logs separados por processo com `concurrently`.
+- `--kill-others-on-fail` evita processos órfãos quando um lado falha.
+- Frontend usa proxy `/api` para `http://localhost:8080`, reduzindo risco de CORS no desenvolvimento.
+
+Portas:
+- Frontend: `5173`
+- Backend: `8080`
+- H2 Console: `8080/h2-console`
+
+## 4. UTF-8 Standardization
 
 Frontend:
-- [x] Estrutura inicial React + Vite
-- [x] Bootstrap 5 configurado
-- [x] React Router configurado
-- [x] Axios configurado em service base
-- [x] ESLint configurado
-- [x] Prettier configurado
-- [x] Alias `@` configurado
-- [/] Estrutura base de paginas
-- [ ] Fluxos de autenticacao
-- [ ] Dashboard
-- [ ] Telas de solicitacoes
+- `index.html` possui `<meta charset="UTF-8" />`.
+- Título e textos visíveis corrigidos: Solicitações, Configurações, Usuário, Cidadão, Concluído, Em análise, Avaliação, Preferências.
+- Toasts e mensagens de erro corrigidos com acentuação.
 
 Backend:
-- [x] Estrutura inicial Spring Boot
-- [x] Maven configurado
-- [x] Java 21 definido
-- [x] Spring Web configurado
-- [x] Spring Data JPA configurado
-- [x] Spring Security configurado
-- [x] Lombok configurado
-- [x] Validation configurado
-- [x] Arquitetura de pacotes criada
-- [x] CORS inicial configurado
-- [x] Tratamento global de erros inicial
-- [ ] Autenticacao JWT
-- [ ] Regras de negocio de solicitacoes
+- `application.yml` força UTF-8 em requests/responses.
+- Controllers, services, DTOs e exceptions retornam mensagens acentuadas.
+- Validações Bean Validation usam mensagens em português com acentos.
 
-Banco de dados:
-- [x] H2 configurado
-- [x] Console H2 habilitado
-- [x] Credenciais locais documentadas
-- [ ] Modelo fisico definitivo
-- [ ] Migrations
+Banco:
+- H2 em memória recebe payloads JSON UTF-8 corretamente.
 
-Autenticacao:
-- [ ] Login
-- [ ] Cadastro
-- [ ] JWT
-- [ ] Perfis de acesso
-- [ ] Protecao de rotas
+## 5. Real Authentication
 
-Infraestrutura:
-- [x] Monorepo organizado
-- [x] `.gitignore` configurado
-- [x] Git Flow inicial em `develop`
-- [ ] Pipeline CI
-- [ ] Docker
+Endpoints:
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/anonymous`
+- `POST /api/auth/visitor`
+- `GET /api/auth/session`
+- `POST /api/auth/logout`
 
-Deploy:
-- [ ] Estrategia de deploy
-- [ ] Ambientes de homologacao e producao
-- [ ] Release v1.0.0
+Fluxo:
+1. Cadastro envia request real para o backend.
+2. Backend valida CPF, senha, duplicidade, termos e criptografa senha com BCrypt.
+3. Login valida email e senha no H2.
+4. Backend registra `lastLogin` e acesso.
+5. Frontend salva `AuthResponse` em storage conforme preferência `keepLogged`.
+6. Rotas protegidas revalidam `/api/auth/session` antes de renderizar a tela.
+7. Logout chama API e limpa `localStorage`/`sessionStorage`.
 
-Documentacao:
-- [x] `agents.md` criado
-- [x] `README.md` criado
-- [x] Padroes iniciais documentados
-- [ ] Documentacao da API
+Pendente:
+- Substituir token UUID por JWT assinado.
+- Derivar usuário autenticado do token, removendo `X-User-Id`.
 
-## 3. Funcionalidades
+## 6. Session Management
 
-Implementadas:
-- Infraestrutura inicial do monorepo
-- Configuracao base do frontend
-- Configuracao base do backend
-- Configuracao inicial do H2
-- Configuracao inicial de CORS
-- Tratamento global inicial de erros no backend
-- Service Axios base no frontend
+Frontend:
+- `authStorage.js` centraliza leitura, escrita, atualização e limpeza da sessão.
+- Mudanças de sessão disparam evento `portal:auth-changed`.
+- `DashboardLayout` atualiza sidebar quando a sessão muda.
+- `keepLogged=true` usa `localStorage`.
+- `keepLogged=false` usa `sessionStorage`.
+- `ProtectedRoute` valida token local e usuário no backend antes de liberar a rota.
 
-Em desenvolvimento:
-- Estrutura base de paginas do frontend
-- Contrato REST inicial da API
+Backend:
+- `/api/auth/session` recarrega sessão por `X-User-Id`.
+- `/api/auth/logout` estabiliza contrato REST para encerramento de sessão.
+- Header ausente retorna resposta padronizada de sessão inválida.
 
-Pendentes:
-- Login
-- Cadastro
-- JWT
-- Perfis de acesso
-- Criacao de solicitacoes
-- Listagem de solicitacoes
-- Detalhamento de solicitacoes
-- Atualizacao de status
-- Anexos
-- Dashboard de metricas
-- Gestao de usuarios
-- Gestao de categorias
-- Gestao de status
+## 7. Dynamic Dashboard
 
-## 4. Historico Tecnico
+Rota:
+- `/minhas-solicitacoes`
 
-2026-05-14:
-- Criada estrutura inicial do monorepo.
-- Criado modulo `frontend` com Vite, React, React Router, Axios e Bootstrap.
-- Criadas configuracoes de ESLint, Prettier e alias `@` no frontend.
-- Criado modulo `backend` com Spring Boot, Maven e Java 21.
-- Adicionadas dependencias Spring Web, Spring Data JPA, Spring Security, Lombok, Validation e H2.
-- Configurado H2 em memoria e console local.
-- Criada configuracao inicial de CORS para `http://localhost:5173`.
-- Criado handler global inicial de excecoes.
-- Criada documentacao inicial em `README.md`.
-- Criado `.gitignore` para evitar commits de `node_modules`, `dist`, `target`, logs e arquivos locais sensiveis.
-- Gerado `frontend/package-lock.json` com `npm install`.
-- Validado frontend com `npm run lint`.
-- Validado build de producao do frontend com `npm run build`.
-- Decisao arquitetural: manter frontend e backend separados em monorepo, com comunicacao REST via `/api`.
+Dados:
+- `GET /api/requests/dashboard`
+- Métricas calculadas no backend a partir de `service_requests`
+- Gráfico de linha com série real de status por dia
+- Histórico real do usuário autenticado
+- Avaliações reais vinculadas ao usuário e solicitação
 
-Arquivos criados:
+Cards:
+- Total real
+- Pendentes reais
+- Concluídas reais
+- Em análise reais
 
-- `.gitignore`
-- `README.md`
-- `agents.md`
-- `frontend/package.json`
-- `frontend/package-lock.json`
-- `frontend/index.html`
-- `frontend/vite.config.js`
-- `frontend/eslint.config.js`
-- `frontend/.prettierrc`
-- `frontend/.env.example`
-- `frontend/src/main.jsx`
-- `frontend/src/App.jsx`
-- `frontend/src/routes/AppRoutes.jsx`
-- `frontend/src/pages/HomePage.jsx`
-- `frontend/src/pages/NotFoundPage.jsx`
-- `frontend/src/services/api.js`
-- `frontend/src/styles/global.css`
-- `backend/pom.xml`
-- `backend/src/main/java/br/com/portaldocidadao/PortalDoCidadaoApplication.java`
-- `backend/src/main/java/br/com/portaldocidadao/config/CorsConfig.java`
-- `backend/src/main/java/br/com/portaldocidadao/config/SecurityConfig.java`
-- `backend/src/main/java/br/com/portaldocidadao/controller/HealthController.java`
-- `backend/src/main/java/br/com/portaldocidadao/dto/ApiResponse.java`
-- `backend/src/main/java/br/com/portaldocidadao/exception/GlobalExceptionHandler.java`
-- `backend/src/main/resources/application.yml`
+Gráfico:
+- Título: `Solicitações`
+- Recharts
+- Linhas:
+  - amarelo: pendente
+  - azul: em andamento
+  - verde: concluída
+- Memoização com `React.memo` e `useMemo`
+- Animação curta para evitar travamento
 
-Dependencias adicionadas:
-- Frontend: `@vitejs/plugin-react`, `vite`, `react`, `react-dom`, `react-router-dom`, `axios`, `bootstrap`, `eslint`, `@eslint/js`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals`, `prettier`
-- Backend: Spring Boot Starter Web, Data JPA, Security, Validation, H2, Lombok, Spring Boot Starter Test, Spring Security Test
+Histórico:
+- Coluna de responsável removida
+- Exibe protocolo, título, categoria, status, prioridade, data, anexos e andamento
+- Layout responsivo em tabela/card híbrido
 
-## 5. Proximos Passos
+## 8. Request Improvements
 
-Tarefas prioritarias:
-- Instalar dependencias do frontend com `npm install`
-- Instalar Java 21 e Maven no ambiente local
-- Validar inicializacao do frontend com `npm run dev`
-- Validar inicializacao do backend com `mvn spring-boot:run`
-- Criar branch `feature/authentication` a partir de `develop`
-- Implementar autenticao JWT e perfis de acesso
+Campos de criação:
+- `title`
+- `description`
+- `category`
+- `location`
+- `occurrenceType`
+- `observations`
 
-Melhorias futuras:
-- Adicionar Docker Compose
-- Adicionar migrations com Flyway ou Liquibase
-- Adicionar OpenAPI/Swagger
-- Adicionar pipeline CI
+Prioridade:
+- Não é escolhida manualmente.
+- `RequestPriorityService` classifica automaticamente:
+  - `ALTA`: vazamento, risco, emergência, urgente, alagamento, buraco, acidente
+  - `MEDIA`: iluminação, luz, poste, semáforo, transporte, saúde
+  - `BAIXA`: limpeza, entulho, pintura, capina, jardinagem
 
-Pendencias:
-- Java e Maven nao estao disponiveis no PATH local no momento da criacao inicial.
-- Dependencias npm instaladas e lockfile gerado.
-- Testes automatizados do backend ainda nao foram executados por ausencia de Java/Maven no PATH.
-- Frontend validado com `npm run lint` e `npm run build`.
+Endpoints:
+- `GET /api/requests`
+- `GET /api/requests/dashboard`
+- `GET /api/requests/{requestId}`
+- `POST /api/requests`
+- `PATCH /api/requests/{requestId}/status`
+- `GET /api/requests/{requestId}/attachments`
+- `POST /api/requests/{requestId}/attachments`
 
-## 6. Estrutura Atual do Projeto
+## 9. Upload System
+
+Request Attachment:
+- Entity: `RequestAttachmentEntity`
+- Repository: `RequestAttachmentRepository`
+- DTO: `RequestAttachmentResponse`
+- Relacionamentos:
+  - anexo -> solicitação
+  - anexo -> usuário
+
+Persistido:
+- nome do arquivo
+- caminho local
+- content type
+- tamanho
+- usuário
+- solicitação
+- data de criação
+
+Validações:
+- arquivo obrigatório
+- apenas `image/*`
+- limite de 5MB
+
+Frontend:
+- Drag and drop no formulário de criação
+- Preview local antes do envio
+- Upload após criação da solicitação
+- Preparado para múltiplos anexos
+
+Avatar:
+- Endpoint `POST /api/profile/avatar`
+- Persiste `avatarPath` em `UserEntity`
+- Visitantes temporários não podem alterar avatar
+
+## 10. Profile Module
+
+Endpoints:
+- `GET /api/profile`
+- `PUT /api/profile`
+- `POST /api/profile/avatar`
+
+Campos:
+- nome
+- email
+- telefone
+- CPF retornado para preparo futuro
+- avatarPath
+- role
+- temporary
+
+Regras:
+- Usuário real pode editar nome, telefone e notificações.
+- Usuário visitante visualiza `Usuário Visitante`.
+- Visitante não vê dados pessoais editáveis e não pode enviar avatar.
+- Atualização de perfil sincroniza storage local quando nome/email mudam.
+
+## 11. Settings Persistence
+
+Endpoint:
+- `GET /api/preferences`
+- `PUT /api/preferences`
+
+Entity:
+- `UserPreferenceEntity`
+
+Switches:
+- Receber notificações
+- Modo escuro
+- Manter logado
+- Sons do sistema
+- Notificações por email
+- Compactar dashboard
+- Exibir histórico recente
+- Auto atualizar solicitações
+
+Melhorias:
+- Atualização otimista
+- Rollback visual se API falhar
+- Loading individual por switch
+- Toast de sucesso/erro
+- `notifications` sincroniza `UserEntity.notificationsEnabled`
+
+## 12. Theme Refinements
+
+Tema escuro refinado:
+- cinza grafite
+- cinza carvão
+- azul petróleo discreto
+- superfícies elevadas
+- contraste suave
+- sem preto absoluto
+- sem branco agressivo
+
+Arquivos:
+- `ThemeContext.jsx`
+- `theme.css`
+- `global.css`
+
+Aplicação:
+- cards
+- sidebar
+- inputs
+- dropdowns
+- upload
+- histórico
+- gráfico
+- toasts
+- formulários
+
+## 13. API Stabilization
+
+Auth:
+- register
+- login
+- anonymous
+- visitor alias
+- session
+- logout
+
+Requests:
+- create
+- update status
+- list
+- details
+- dashboard
+- upload attachment
+- list attachments
+
+Profile:
+- get
+- update
+- upload avatar
+
+Preferences:
+- get
+- update
+
+Ratings:
+- create/update rating
+- list ratings
+
+Integração:
+- Axios usa `/api` por padrão.
+- Vite encaminha `/api` para `http://localhost:8080`.
+- `X-User-Id` segue como ponte provisória até JWT completo.
+
+## 14. Performance Optimization
+
+Implementado:
+- Lazy loading por rota
+- Cache local apenas com dados reais carregados da API
+- Sem fallback mockado
+- Skeleton loading leve
+- `RequestsStatusLineChart` memoizado
+- Animação curta no gráfico
+- Build com chunks separados
+- Revalidação de sessão isolada em rota protegida para evitar tela quebrada
+
+## 15. Estrutura Atual
 
 ```text
 portal-do-cidadao/
-├── backend/
-│   ├── pom.xml
-│   └── src/
-│       └── main/
-│           ├── java/br/com/portaldocidadao/
-│           │   ├── config/
-│           │   ├── controller/
-│           │   ├── dto/
-│           │   ├── entity/
-│           │   ├── exception/
-│           │   ├── repository/
-│           │   ├── service/
-│           │   └── PortalDoCidadaoApplication.java
-│           └── resources/application.yml
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   └── styles/
-│   ├── index.html
-│   └── package.json
-├── agents.md
-└── README.md
+|-- backend/
+|   |-- .mvn/wrapper/
+|   |-- mvnw
+|   |-- mvnw.cmd
+|   |-- pom.xml
+|   `-- src/main/
+|       |-- java/br/com/portaldocidadao/
+|       |   |-- config/
+|       |   |-- controller/
+|       |   |-- dto/
+|       |   |-- entity/
+|       |   |-- exception/
+|       |   |-- repository/
+|       |   |-- service/
+|       |   `-- PortalDoCidadaoApplication.java
+|       `-- resources/application.yml
+|-- frontend/
+|   |-- src/
+|   |   |-- charts/
+|   |   |-- components/
+|   |   |-- contexts/
+|   |   |-- hooks/
+|   |   |-- layouts/
+|   |   |-- pages/
+|   |   |-- routes/
+|   |   |-- services/
+|   |   `-- styles/
+|-- package.json
+|-- package-lock.json
+|-- agents.md
+`-- README.md
 ```
 
-Responsabilidades:
-- `backend/config`: configuracoes transversais de CORS, security e infraestrutura
-- `backend/controller`: endpoints REST
-- `backend/dto`: contratos de entrada e saida da API
-- `backend/entity`: entidades JPA
-- `backend/exception`: tratamento de erros
-- `backend/repository`: acesso a dados
-- `backend/service`: regras de negocio
-- `frontend/components`: componentes reutilizaveis
-- `frontend/hooks`: hooks reutilizaveis
-- `frontend/pages`: paginas roteadas
-- `frontend/routes`: configuracao de rotas
-- `frontend/services`: clientes HTTP e integracoes
-- `frontend/styles`: estilos globais
+## 16. Ambiente
 
-## 7. Padroes do Projeto
+Execução unificada:
+```bash
+npm install
+npm run dev
+```
 
-Convencoes de codigo:
-- Frontend em JavaScript com componentes funcionais React
-- Backend em Java 21 com pacotes por responsabilidade
-- Nomes claros em ingles para codigo e em portugues para textos de produto quando aplicavel
-- Evitar logica de negocio em controllers e componentes de pagina
-
-Padrao de commits:
-- Conventional Commits obrigatorio
-- Exemplos: `feat(auth): create JWT authentication`, `docs(project): update agents.md`, `chore(config): configure prettier`
-
-Organizacao de componentes:
-- Componentes reutilizaveis em `frontend/src/components`
-- Paginas em `frontend/src/pages`
-- Rotas centralizadas em `frontend/src/routes/AppRoutes.jsx`
-- Services HTTP em `frontend/src/services`
-
-Padrao REST:
-- Base path da API: `/api`
-- Recursos no plural quando houver dominio definido
-- Verbos HTTP conforme acao: GET, POST, PUT/PATCH e DELETE
-- Responses JSON padronizadas
-
-Padrao DTO:
-- DTOs separados das entidades
-- Requests e responses devem ser explicitos por caso de uso
-- Validacoes com Bean Validation no backend
-
-Padrao de responses:
-- Usar envelope `ApiResponse<T>` com `success`, `message` e `data`
-- Erros devem retornar `success=false` e mensagem objetiva
-
-Tratamento de erros:
-- Backend centraliza excecoes em `GlobalExceptionHandler`
-- Frontend centraliza cliente HTTP em `services/api.js`
-- Erros de API devem ser tratados de forma global antes de regras especificas por tela
-
-## 8. Ambiente e Configuracao
-
-Como iniciar frontend:
+Execução separada:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Como iniciar backend:
 ```bash
 cd backend
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
-Portas utilizadas:
-- Frontend: `5173`
-- Backend: `8080`
-- H2 Console: `8080/h2-console`
+No Windows:
+```bash
+cd backend
+mvnw.cmd spring-boot:run
+```
 
-Variaveis de ambiente:
-- Frontend: `VITE_API_BASE_URL=http://localhost:8080/api`
-
-Banco de dados:
-- Tipo: H2 em memoria
+H2:
 - JDBC URL: `jdbc:h2:mem:portalcidadao`
-- Usuario: `sa`
+- Usuário: `sa`
 - Senha: vazia
 
-Credenciais locais:
-- Ainda nao ha usuarios da aplicacao criados.
-- H2 usa usuario `sa` sem senha em ambiente local.
+## 17. Validação Técnica
 
-## 9. Controle de Branches
+Executado em 2026-05-26:
+- `npm run lint` em `frontend`: passou
+- `npm run build` em `frontend`: passou
+- `backend/mvnw.cmd test`: passou
+- `npm run dev` na raiz: frontend 5173 e backend 8080 iniciaram com sucesso após liberar porta ocupada
+
+Fluxo API real validado:
+- cadastro real no H2
+- login real
+- dashboard antes/depois
+- criação de solicitação
+- upload real de anexo
+- atualização de preferências
+- atualização de perfil
+
+Resultado do fluxo:
+- usuário registrado: sim
+- token recebido: sim
+- dashboard inicial: 0 solicitações
+- solicitação criada: ID 1
+- upload respondeu sucesso
+- dark mode persistido: sim
+- perfil atualizado: sim
+- dashboard final: 1 solicitação
+
+## 18. Problemas Corrigidos
+
+- Site caindo após login por sessão local não revalidada.
+- Storage de autenticação sem notificação para layout.
+- Sessão inválida mantendo rotas protegidas acessíveis.
+- Backend com header obrigatório gerando erro pouco amigável.
+- Frontend sem proxy `/api` no Vite.
+- Execução separada de frontend/backend.
+- Maven ausente no PATH local.
+- Wrapper Windows quebrando ao receber path com barra final.
+- Textos sem acentuação em frontend, backend e validações.
+- Artefatos gerados (`node_modules`, `backend/uploads`) agora ignorados.
+
+## 19. Riscos e Pendências Reais
+
+- JWT completo ainda não foi implementado.
+- `X-User-Id` ainda é ponte provisória.
+- Upload local ainda não possui endpoint público para servir binários com segurança.
+- H2 em memória perde dados ao reiniciar.
+- Ainda não há migrations.
+- Ainda não há testes automatizados de integração frontend/backend.
+- Sidebar mobile recolhível ainda está pendente.
+- OpenAPI ainda está pendente.
+
+## 20. Melhorias Futuras Planejadas
+
+- JWT avançado
+- Refresh token
+- WebSocket
+- Notificações realtime
+- Painel admin
+- Geolocalização
+- Auditoria
+- IA para classificação
+- OCR em anexos
+- SLA de solicitações
+- Cloud storage
+- Migrations
+- OpenAPI
+- CI/CD
+
+## 21. Controle de Branches
 
 Branch atual:
+- `feature/system-runtime-fixes`
+
+Branch base:
+- `feature/system-stabilization`
+
+Branch alvo:
 - `develop`
 
-Features em andamento:
-- Nenhuma feature funcional iniciada. Infraestrutura base em criacao.
+Merge:
+- Não realizado nesta etapa porque o pedido condiciona merge a estabilidade geral; a branch está validada localmente, mas ainda sem suíte automatizada completa e sem revisão humana final.
 
-Merges realizados:
-- Nenhum merge realizado.
+## 22. Histórico Técnico
 
-Status da develop:
-- Branch de desenvolvimento criada e usada para a configuracao inicial. Contem os commits iniciais de infraestrutura e documentacao.
+2026-05-14:
+- Criada estrutura inicial frontend/backend.
+- Criados auth básico, cadastro, visitante, H2, tema e dashboard inicial.
 
-Status da main:
-- Branch criada a partir do commit inicial de infraestrutura. Esta atras da `develop` ate a proxima homologacao.
+2026-05-20:
+- Criados Request, Rating, Profile e Preferences modules.
+- Criado tema escuro, toast global, gráfico de linha, histórico redesenhado e lazy loading.
 
-Releases realizadas:
-- Nenhuma release realizada.
+2026-05-26:
+- Criada branch `feature/system-stabilization`.
+- Removido modo demonstração e login fake.
+- Removido fallback mockado do dashboard.
+- Estabilizados endpoints de sessão e logout.
+- Criação de solicitação passou a usar campos completos e prioridade automática.
+- Implementado upload real de anexos.
+- Implementado upload de avatar.
+- Perfil passou a tratar visitante anônimo corretamente.
+- Histórico removeu coluna responsável.
+- Preferências ganharam rollback e loading por switch.
+- Tema escuro foi refinado.
+- Frontend validado com lint e build.
+- Criada branch `feature/system-runtime-fixes`.
+- Corrigido crash pós-login com revalidação de sessão.
+- Criada execução unificada com `npm run dev` na raiz.
+- Adicionado Maven Wrapper e validado backend com `mvnw.cmd test`.
+- Padronizado UTF-8 em textos, toasts, validações e responses.
+- Validado fluxo real ponta a ponta via API.
 
-## 10. Historico de Commits
+## 23. Histórico de Commits Recentes
 
-Observacao: esta secao registra commits ate a ultima atualizacao documental concluida. O commit que altera esta propria secao pode aparecer apenas na proxima manutencao do `agents.md`.
-
-- `9d7e889` - `chore(project): scaffold portal infrastructure` - 2026-05-14 - Codex
-- `758d2f5` - `docs(project): document initial governance` - 2026-05-14 - Codex
-- `cfccdb3` - `docs(project): update technical history` - 2026-05-14 - Codex
+- `94fc56b` - `fix(auth): resolve crash after login`
+- `cd3073f` - `fix(session): stabilize authentication persistence`
+- `818bc9d` - `fix(api): correct backend integration flows`
+- `8f258ba` - `feat(runtime): create unified frontend/backend execution`
+- `e11ffa1` - `feat(build): add maven wrapper support`
+- `10480d9` - `fix(encoding): standardize utf-8 responses and texts`
+- `e583190` - `refactor(runtime): optimize application startup`
+- `129acf4` - `fix(build): correct maven wrapper windows startup`
+- `76fbfd7` - `refactor(runtime): ignore generated runtime artifacts`
+- Commit atual - `docs(project): synchronize agents.md with stabilization updates`
