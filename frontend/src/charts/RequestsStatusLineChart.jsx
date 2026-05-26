@@ -8,18 +8,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { memo, useMemo } from 'react';
 
 function RequestsStatusLineChart({ data }) {
+  const chartData = useMemo(() => data, [data]);
+
   return (
     <section className="dashboard-panel">
       <div className="dashboard-panel__header">
-        <h2>Evolucao por Status</h2>
+        <h2>Solicitacoes</h2>
         <span>Ultimos 7 dias</span>
       </div>
 
       <div className="chart-frame">
         <ResponsiveContainer height="100%" width="100%">
-          <LineChart data={data} margin={{ bottom: 0, left: -16, right: 16, top: 8 }}>
+          <LineChart data={chartData} margin={{ bottom: 0, left: -12, right: 16, top: 8 }}>
             <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 3" vertical={false} />
             <XAxis axisLine={false} dataKey="date" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} tickLine={false} />
             <YAxis allowDecimals={false} axisLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 12 }} tickLine={false} />
@@ -36,6 +39,7 @@ function RequestsStatusLineChart({ data }) {
             <Legend iconType="circle" wrapperStyle={{ color: 'var(--color-muted)', fontSize: 12, paddingTop: 8 }} />
             <Line
               activeDot={{ r: 5 }}
+              animationDuration={260}
               dataKey="pending"
               dot={false}
               name="Pendente"
@@ -45,6 +49,7 @@ function RequestsStatusLineChart({ data }) {
             />
             <Line
               activeDot={{ r: 5 }}
+              animationDuration={260}
               dataKey="inProgress"
               dot={false}
               name="Em andamento"
@@ -54,6 +59,7 @@ function RequestsStatusLineChart({ data }) {
             />
             <Line
               activeDot={{ r: 5 }}
+              animationDuration={260}
               dataKey="completed"
               dot={false}
               name="Concluida"
@@ -68,4 +74,4 @@ function RequestsStatusLineChart({ data }) {
   );
 }
 
-export default RequestsStatusLineChart;
+export default memo(RequestsStatusLineChart);
