@@ -32,6 +32,19 @@ export function persistAuthStorageMode(keepLogged) {
   }
 }
 
+export function updateStoredAuth(patch) {
+  const auth = getStoredAuth();
+
+  if (!auth) {
+    return null;
+  }
+
+  const nextAuth = { ...auth, ...patch };
+  const keepLogged = Boolean(localStorage.getItem(AUTH_STORAGE_KEY));
+  storeAuth(nextAuth, keepLogged);
+  return nextAuth;
+}
+
 export function clearAuth() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
   sessionStorage.removeItem(AUTH_STORAGE_KEY);
