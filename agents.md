@@ -475,7 +475,7 @@ Resultado do fluxo:
 ## 21. Controle de Branches
 
 Branch atual:
-- `feature/system-runtime-fixes`
+- `develop`
 
 Branch base:
 - `feature/system-stabilization`
@@ -484,7 +484,8 @@ Branch alvo:
 - `develop`
 
 Merge:
-- Não realizado nesta etapa porque o pedido condiciona merge a estabilidade geral; a branch está validada localmente, mas ainda sem suíte automatizada completa e sem revisão humana final.
+- Realizado localmente em `develop` pelo merge commit `a091b87` (`merge: integrate system runtime fixes`).
+- A branch `feature/system-runtime-fixes` permanece como origem da estabilização.
 
 ## 22. Histórico Técnico
 
@@ -515,6 +516,7 @@ Merge:
 - Adicionado Maven Wrapper e validado backend com `mvnw.cmd test`.
 - Padronizado UTF-8 em textos, toasts, validações e responses.
 - Validado fluxo real ponta a ponta via API.
+- Merge local realizado para `develop`.
 
 ## 23. Histórico de Commits Recentes
 
@@ -528,3 +530,4 @@ Merge:
 - `129acf4` - `fix(build): correct maven wrapper windows startup`
 - `76fbfd7` - `refactor(runtime): ignore generated runtime artifacts`
 - Commit atual - `docs(project): synchronize agents.md with stabilization updates`
+- `a091b87` - `merge: integrate system runtime fixes`
