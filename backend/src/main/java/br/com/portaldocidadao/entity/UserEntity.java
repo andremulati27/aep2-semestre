@@ -49,6 +49,9 @@ public class UserEntity {
     @Column(nullable = false, length = 11)
     private String phone;
 
+    @Column(length = 260)
+    private String avatarPath;
+
     @Column(nullable = false)
     private LocalDate birthDate;
 

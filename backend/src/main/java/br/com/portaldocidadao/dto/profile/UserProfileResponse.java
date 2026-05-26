@@ -11,6 +11,7 @@ public record UserProfileResponse(
         String email,
         String cpf,
         String phone,
+        String avatarPath,
         LocalDate birthDate,
         UserRole role,
         boolean notificationsEnabled,

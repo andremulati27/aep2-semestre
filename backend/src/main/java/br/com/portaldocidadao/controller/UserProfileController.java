@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,5 +33,13 @@ public class UserProfileController {
             @Valid @RequestBody UserProfileUpdateRequest request
     ) {
         return ResponseEntity.ok(ApiResponse.success("Perfil atualizado", userProfileService.updateProfile(userId, request)));
+    }
+
+    @PostMapping("/api/profile/avatar")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> uploadAvatar(
+            @RequestHeader("X-User-Id") Long userId,
+            @RequestParam("file") MultipartFile file
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("Foto de perfil atualizada", userProfileService.uploadAvatar(userId, file)));
     }
 }

@@ -1,20 +1,35 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ImagePlus, X } from 'lucide-react';
+import { useToast } from '@/contexts/ToastContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
-import { createRequest } from '@/services/requests/requestsService.js';
+import { createRequest, uploadRequestAttachment } from '@/services/requests/requestsService.js';
 
 const initialForm = {
   title: '',
   description: '',
   category: 'Infraestrutura',
-  priority: 'MEDIA',
+  location: '',
+  occurrenceType: 'Iluminacao publica',
+  observations: '',
 };
 
 function CreateRequestPage() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [form, setForm] = useState(initialForm);
+  const [attachments, setAttachments] = useState([]);
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleFiles = (files) => {
+    const nextFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
+    setAttachments((currentFiles) => [...currentFiles, ...nextFiles].slice(0, 4));
+  };
+
+  const removeAttachment = (index) => {
+    setAttachments((currentFiles) => currentFiles.filter((_, currentIndex) => currentIndex !== index));
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -22,7 +37,9 @@ function CreateRequestPage() {
     setIsSaving(true);
 
     try {
-      await createRequest(form);
+      const request = await createRequest(form);
+      await Promise.all(attachments.map((file) => uploadRequestAttachment(request.id, file)));
+      showToast('Solicitacao criada com sucesso.');
       navigate('/minhas-solicitacoes', { state: { message: 'Solicitacao criada com sucesso.' } });
     } catch (requestError) {
       setError(requestError.response?.data?.message ?? 'Nao foi possivel criar a solicitacao.');
@@ -54,7 +71,7 @@ function CreateRequestPage() {
             />
           </label>
           <label>
-            Descricao
+            Descricao detalhada
             <textarea
               required
               rows="5"
@@ -71,17 +88,75 @@ function CreateRequestPage() {
                 <option>Atendimento</option>
                 <option>Saude</option>
                 <option>Transporte</option>
+                <option>Limpeza urbana</option>
               </select>
             </label>
             <label>
-              Prioridade
-              <select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}>
-                <option value="BAIXA">Baixa</option>
-                <option value="MEDIA">Media</option>
-                <option value="ALTA">Alta</option>
+              Tipo da ocorrencia
+              <select
+                value={form.occurrenceType}
+                onChange={(event) => setForm({ ...form, occurrenceType: event.target.value })}
+              >
+                <option>Iluminacao publica</option>
+                <option>Vazamento</option>
+                <option>Limpeza</option>
+                <option>Manutencao urbana</option>
+                <option>Atendimento ao cidadao</option>
               </select>
             </label>
           </div>
+          <label>
+            Localizacao
+            <input
+              required
+              type="text"
+              value={form.location}
+              onChange={(event) => setForm({ ...form, location: event.target.value })}
+              placeholder="Rua, bairro ou ponto de referencia"
+            />
+          </label>
+          <label>
+            Observacoes adicionais
+            <textarea
+              rows="3"
+              value={form.observations}
+              onChange={(event) => setForm({ ...form, observations: event.target.value })}
+            />
+          </label>
+          <div
+            className="upload-dropzone"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              handleFiles(event.dataTransfer.files);
+            }}
+          >
+            <ImagePlus aria-hidden="true" size={22} />
+            <div>
+              <strong>Anexos de imagem</strong>
+              <span>Arraste imagens ou selecione arquivos para evidencias.</span>
+            </div>
+            <input
+              accept="image/*"
+              multiple
+              onChange={(event) => handleFiles(event.target.files)}
+              type="file"
+            />
+          </div>
+          {attachments.length > 0 && (
+            <div className="upload-preview-grid">
+              {attachments.map((file, index) => (
+                <div className="upload-preview" key={`${file.name}-${index}`}>
+                  <img alt={file.name} src={URL.createObjectURL(file)} />
+                  <button onClick={() => removeAttachment(index)} type="button">
+                    <X aria-hidden="true" size={14} />
+                  </button>
+                  <span>{file.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="form-helper">A prioridade sera classificada automaticamente conforme categoria e criticidade.</p>
           <button className="btn btn-dark" disabled={isSaving} type="submit">
             {isSaving ? 'Salvando...' : 'Criar solicitacao'}
           </button>
