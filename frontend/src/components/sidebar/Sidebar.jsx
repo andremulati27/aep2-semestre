@@ -12,9 +12,9 @@ import { clearAuth } from '@/services/auth/authStorage.js';
 import { logoutSession } from '@/services/auth/authService.js';
 
 const mainItems = [
-  { icon: ListChecks, label: 'Minhas Solicitacoes', path: '/minhas-solicitacoes' },
-  { icon: FilePlus2, label: 'Criar Solicitacao', path: '/criar-solicitacao' },
-  { icon: Settings, label: 'Configuracoes', path: '/configuracoes' },
+  { icon: ListChecks, label: 'Minhas Solicitações', path: '/minhas-solicitacoes' },
+  { icon: FilePlus2, label: 'Criar Solicitação', path: '/criar-solicitacao' },
+  { icon: Settings, label: 'Configurações', path: '/configuracoes' },
   { icon: UserRound, label: 'Perfil', path: '/perfil' },
 ];
 
@@ -27,7 +27,7 @@ function Sidebar({ user }) {
       await logoutSession();
     } finally {
       clearAuth();
-      navigate('/login', { replace: true, state: { message: 'Sessao encerrada.' } });
+      navigate('/login', { replace: true, state: { message: 'Sessão encerrada.' } });
     }
   };
 
@@ -60,7 +60,7 @@ function Sidebar({ user }) {
         </div>
         <div>
           <strong>{user?.fullName ?? 'Visitante'}</strong>
-          <span>{user?.temporary ? 'Visitante' : 'Cidadao'}</span>
+          <span>{user?.temporary ? 'Visitante' : 'Cidadão'}</span>
         </div>
         <button className="sidebar-logout" onClick={handleLogout} title="Sair" type="button">
           <LogOut aria-hidden="true" size={15} />

@@ -61,8 +61,8 @@ public class ServiceRequestService {
                 List.of(
                         new ServiceRequestMetricResponse("total", "Total", total + " protocolos", total),
                         new ServiceRequestMetricResponse("pending", "Pendentes", pending + " aguardando", pending),
-                        new ServiceRequestMetricResponse("completed", "Concluidas", completed + " finalizadas", completed),
-                        new ServiceRequestMetricResponse("review", "Em analise", review + " em triagem", review)
+                        new ServiceRequestMetricResponse("completed", "Concluídas", completed + " finalizadas", completed),
+                        new ServiceRequestMetricResponse("review", "Em análise", review + " em triagem", review)
                 ),
                 buildTrend(requests),
                 requests
@@ -137,7 +137,7 @@ public class ServiceRequestService {
 
             return toAttachmentResponse(requestAttachmentRepository.save(attachment));
         } catch (IOException exception) {
-            throw new BusinessException("Nao foi possivel salvar o anexo");
+            throw new BusinessException("Não foi possível salvar o anexo");
         }
     }
 
@@ -167,17 +167,17 @@ public class ServiceRequestService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private ServiceRequestEntity findOwnedRequest(UserEntity user, Long requestId) {
         return serviceRequestRepository.findById(requestId)
                 .filter(serviceRequest -> serviceRequest.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada"));
+                .orElseThrow(() -> new BusinessException("Solicitação não encontrada"));
     }
 
     private long countByStatus(List<ServiceRequestSummaryResponse> requests, RequestStatus status) {

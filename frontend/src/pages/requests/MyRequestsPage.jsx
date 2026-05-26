@@ -35,7 +35,7 @@ function MyRequestsPage() {
       })
       .catch(() => {
         if (isMounted) {
-          setError('Nao foi possivel carregar os dados atualizados agora.');
+          setError('Não foi possível carregar os dados atualizados agora.');
         }
       })
       .finally(() => {
@@ -106,7 +106,7 @@ function MyRequestsPage() {
       </section>
 
       {isLoading && dashboard.requests.length === 0 ? (
-        <section className="dashboard-skeleton" aria-label="Carregando solicitacoes">
+        <section className="dashboard-skeleton" aria-label="Carregando solicitações">
           <span />
           <span />
           <span />

@@ -36,6 +36,6 @@ public class RatingController {
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Avaliacao salva com sucesso", ratingService.save(userId, request)));
+                .body(ApiResponse.success("Avaliação salva com sucesso", ratingService.save(userId, request)));
     }
 }

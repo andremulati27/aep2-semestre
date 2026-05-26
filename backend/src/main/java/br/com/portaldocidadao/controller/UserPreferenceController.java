@@ -22,7 +22,7 @@ public class UserPreferenceController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<UserPreferenceResponse>> getPreferences(@RequestHeader("X-User-Id") Long userId) {
-        return ResponseEntity.ok(ApiResponse.success("Preferencias carregadas", userPreferenceService.getPreferences(userId)));
+        return ResponseEntity.ok(ApiResponse.success("Preferências carregadas", userPreferenceService.getPreferences(userId)));
     }
 
     @PutMapping
@@ -30,6 +30,6 @@ public class UserPreferenceController {
             @RequestHeader("X-User-Id") Long userId,
             @RequestBody UserPreferenceUpdateRequest request
     ) {
-        return ResponseEntity.ok(ApiResponse.success("Preferencias atualizadas", userPreferenceService.updatePreferences(userId, request)));
+        return ResponseEntity.ok(ApiResponse.success("Preferências atualizadas", userPreferenceService.updatePreferences(userId, request)));
     }
 }

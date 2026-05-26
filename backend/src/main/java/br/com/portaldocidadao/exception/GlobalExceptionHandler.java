@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error("Erro de validacao", errors));
+                .body(ApiResponse.error("Erro de validação", errors));
     }
 
     @ExceptionHandler(BusinessException.class)
@@ -38,14 +38,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleDataIntegrity() {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("Dados duplicados ou invalidos", null));
+                .body(ApiResponse.error("Dados duplicados ou inválidos", null));
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingHeader() {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.error("Sessao invalida", null));
+                .body(ApiResponse.error("Sessão inválida", null));
     }
 
     @ExceptionHandler(Exception.class)

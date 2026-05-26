@@ -35,8 +35,8 @@ function ProfilePage() {
     });
     setProfile(updatedProfile);
     updateStoredAuth({ fullName: updatedProfile.fullName, email: updatedProfile.email });
-    setMessage('Perfil atualizado.');
-    showToast('Perfil atualizado.');
+    setMessage('Perfil atualizado com sucesso.');
+    showToast('Perfil atualizado com sucesso.');
   };
 
   const handleAvatarUpload = async (file) => {
@@ -75,8 +75,8 @@ function ProfilePage() {
             )}
           </div>
           <div>
-            <strong>{isVisitor ? 'Usuario Visitante' : profile.fullName}</strong>
-            <span>{isVisitor ? 'Edicao de perfil indisponivel para acesso anonimo.' : profile.email}</span>
+            <strong>{isVisitor ? 'Usuário Visitante' : profile.fullName}</strong>
+            <span>{isVisitor ? 'Edição de perfil indisponível para acesso anônimo.' : profile.email}</span>
           </div>
           {!isVisitor && (
             <label className="avatar-upload-button">
@@ -119,7 +119,7 @@ function ProfilePage() {
               onChange={(event) => setProfile({ ...profile, notificationsEnabled: event.target.checked })}
               type="checkbox"
             />
-            <span>Receber notificacoes</span>
+            <span>Receber notificações</span>
           </label>
           <button className="btn btn-dark" disabled={isVisitor} type="submit">
             Salvar perfil

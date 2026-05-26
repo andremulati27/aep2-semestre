@@ -16,8 +16,8 @@ function RequestsStatusLineChart({ data }) {
   return (
     <section className="dashboard-panel">
       <div className="dashboard-panel__header">
-        <h2>Solicitacoes</h2>
-        <span>Ultimos 7 dias</span>
+        <h2>Solicitações</h2>
+        <span>Últimos 7 dias</span>
       </div>
 
       <div className="chart-frame">
@@ -62,7 +62,7 @@ function RequestsStatusLineChart({ data }) {
               animationDuration={260}
               dataKey="completed"
               dot={false}
-              name="Concluida"
+              name="Concluída"
               stroke="#16a34a"
               strokeWidth={3}
               type="monotone"

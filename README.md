@@ -1,6 +1,6 @@
-# Portal do Cidadao
+# Portal do Cidadão
 
-Sistema para abertura, acompanhamento e gestao de solicitacoes de servicos publicos.
+Sistema para abertura, acompanhamento e gestão de solicitações de serviços públicos.
 
 ## Stack
 
@@ -46,7 +46,7 @@ Console H2: `http://localhost:8080/h2-console`
 Credenciais H2 locais:
 
 - JDBC URL: `jdbc:h2:mem:portalcidadao`
-- Usuario: `sa`
+- Usuário: `sa`
 - Senha: vazia
 
 ## Git Flow

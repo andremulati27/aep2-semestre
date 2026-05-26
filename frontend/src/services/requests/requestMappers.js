@@ -2,13 +2,13 @@ import { ChartBar, CircleCheck, Clock3, Inbox } from 'lucide-react';
 
 const statusMap = {
   PENDENTE: { key: 'pending', label: 'Pendente' },
-  EM_ANALISE: { key: 'review', label: 'Em analise' },
-  CONCLUIDO: { key: 'completed', label: 'Concluida' },
+  EM_ANALISE: { key: 'review', label: 'Em análise' },
+  CONCLUIDO: { key: 'completed', label: 'Concluída' },
 };
 
 const priorityMap = {
   BAIXA: { key: 'low', label: 'Baixa' },
-  MEDIA: { key: 'medium', label: 'Media' },
+  MEDIA: { key: 'medium', label: 'Média' },
   ALTA: { key: 'high', label: 'Alta' },
 };
 

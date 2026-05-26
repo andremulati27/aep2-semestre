@@ -1,4 +1,4 @@
-function RequestList({ requests, title = 'Historico de Solicitacoes' }) {
+function RequestList({ requests, title = 'Histórico de Solicitações' }) {
   return (
     <section className="dashboard-panel requests-panel">
       <div className="dashboard-panel__header">
@@ -42,7 +42,7 @@ function RequestList({ requests, title = 'Historico de Solicitacoes' }) {
             </div>
           </article>
         ))}
-        {requests.length === 0 && <p className="empty-state">Nenhuma solicitacao encontrada para os filtros atuais.</p>}
+        {requests.length === 0 && <p className="empty-state">Nenhuma solicitação encontrada para os filtros atuais.</p>}
       </div>
     </section>
   );

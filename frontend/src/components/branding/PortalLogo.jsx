@@ -9,7 +9,7 @@ function PortalLogo({ compact = false }) {
       {!compact && (
         <span className="portal-logo__text">
           Portal do
-          <strong>Cidadao</strong>
+          <strong>Cidadão</strong>
         </span>
       )}
     </div>

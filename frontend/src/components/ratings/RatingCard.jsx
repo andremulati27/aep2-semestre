@@ -9,27 +9,27 @@ function RatingCard({ requests }) {
 
   const handleSave = async () => {
     if (!requestId || score === 0) {
-      setMessage('Selecione uma solicitacao e uma nota.');
+      setMessage('Selecione uma solicitação e uma nota.');
       return;
     }
 
     try {
       await saveRating({ requestId: Number(requestId), score });
-      setMessage('Avaliacao salva com sucesso.');
+      setMessage('Avaliação salva com sucesso.');
     } catch {
-      setMessage('Nao foi possivel salvar a avaliacao agora.');
+      setMessage('Não foi possível salvar a avaliação agora.');
     }
   };
 
   return (
     <section className="dashboard-panel rating-panel">
       <div className="dashboard-panel__header">
-        <h2>Avaliacao de Atendimento</h2>
+        <h2>Avaliação de Atendimento</h2>
         <span>1 a 5 estrelas</span>
       </div>
 
       <label className="rating-panel__field">
-        Solicitacao
+        Solicitação
         <select value={requestId} onChange={(event) => setRequestId(event.target.value)}>
           <option value="">Selecione</option>
           {requests.map((request) => (
@@ -55,7 +55,7 @@ function RatingCard({ requests }) {
       </div>
 
       <button className="btn btn-dark w-100" onClick={handleSave} type="button">
-        Salvar avaliacao
+        Salvar avaliação
       </button>
       {message && <p className="rating-panel__message">{message}</p>}
     </section>

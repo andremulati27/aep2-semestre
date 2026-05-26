@@ -64,11 +64,11 @@ public class UserPreferenceService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private boolean resolve(Boolean nextValue, boolean currentValue) {

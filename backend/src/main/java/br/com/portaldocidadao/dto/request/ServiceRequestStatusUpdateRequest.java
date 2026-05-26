@@ -4,7 +4,7 @@ import br.com.portaldocidadao.entity.RequestStatus;
 import jakarta.validation.constraints.NotNull;
 
 public record ServiceRequestStatusUpdateRequest(
-        @NotNull(message = "status e obrigatorio")
+        @NotNull(message = "status é obrigatório")
         RequestStatus status,
         String assignedTo
 ) {

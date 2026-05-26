@@ -39,7 +39,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> anonymous() {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Sessao de visitante criada com sucesso", authService.createVisitor()));
+                .body(ApiResponse.success("Sessão de visitante criada com sucesso", authService.createVisitor()));
     }
 
     @PostMapping("/visitor")
@@ -49,7 +49,7 @@ public class AuthController {
 
     @GetMapping("/session")
     public ResponseEntity<ApiResponse<AuthResponse>> session(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
-        return ResponseEntity.ok(ApiResponse.success("Sessao carregada", authService.session(userId)));
+        return ResponseEntity.ok(ApiResponse.success("Sessão carregada", authService.session(userId)));
     }
 
     @PostMapping("/logout")

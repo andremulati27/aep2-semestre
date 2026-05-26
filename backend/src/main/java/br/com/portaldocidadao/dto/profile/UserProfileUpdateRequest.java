@@ -4,11 +4,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record UserProfileUpdateRequest(
-        @NotBlank(message = "nome completo e obrigatorio")
+        @NotBlank(message = "nome completo é obrigatório")
         @Size(max = 120, message = "nome deve ter no maximo 120 caracteres")
         String fullName,
 
-        @NotBlank(message = "telefone e obrigatorio")
+        @NotBlank(message = "telefone é obrigatório")
         @Size(max = 20, message = "telefone deve ter no maximo 20 caracteres")
         String phone,
 

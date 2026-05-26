@@ -38,7 +38,7 @@ public class RatingService {
         UserEntity user = findUser(userId);
         ServiceRequestEntity serviceRequest = serviceRequestRepository.findById(request.requestId())
                 .filter(entity -> entity.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada para avaliacao"));
+                .orElseThrow(() -> new BusinessException("Solicitação não encontrada para avaliação"));
 
         RatingEntity rating = ratingRepository.findByUserAndRequest(user, serviceRequest)
                 .orElseGet(() -> RatingEntity.builder()
@@ -56,11 +56,11 @@ public class RatingService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private RatingResponse toResponse(RatingEntity entity) {

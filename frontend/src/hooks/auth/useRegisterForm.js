@@ -45,11 +45,11 @@ function validate(values) {
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    errors.email = 'Informe um email valido.';
+    errors.email = 'Informe um email válido.';
   }
 
   if (!validateCpf(values.cpf)) {
-    errors.cpf = 'Informe um CPF valido.';
+    errors.cpf = 'Informe um CPF válido.';
   }
 
   if (phoneDigits.length < 10 || phoneDigits.length > 11) {
@@ -145,7 +145,7 @@ export function useRegisterForm(onSuccess) {
       });
       onSuccess(result);
     } catch (error) {
-      setServerMessage(error.response?.data?.message ?? 'Nao foi possivel criar a conta agora.');
+      setServerMessage(error.response?.data?.message ?? 'Não foi possível criar a conta agora.');
     } finally {
       setIsSubmitting(false);
     }

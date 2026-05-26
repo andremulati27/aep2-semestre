@@ -140,7 +140,7 @@ function RegisterForm({ onSuccess }) {
             type="checkbox"
           />
           <label className="form-check-label" htmlFor="acceptedTerms">
-            Aceito os termos de uso e a politica de privacidade.
+            Aceito os termos de uso e a política de privacidade.
           </label>
           <div className="invalid-feedback">{errors.acceptedTerms}</div>
         </div>
@@ -154,7 +154,7 @@ function RegisterForm({ onSuccess }) {
             type="checkbox"
           />
           <label className="form-check-label" htmlFor="notificationsEnabled">
-            Quero receber notificacoes sobre minhas solicitacoes.
+            Quero receber notificações sobre minhas solicitações.
           </label>
         </div>
       </div>
@@ -164,7 +164,7 @@ function RegisterForm({ onSuccess }) {
       </button>
 
       <p className="auth-form__footer">
-        Ja possui conta? <Link to="/login">Entrar</Link>
+        Já possui conta? <Link to="/login">Entrar</Link>
       </p>
     </form>
   );

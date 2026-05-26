@@ -3,26 +3,26 @@ import { SlidersHorizontal } from 'lucide-react';
 const statusOptions = [
   { label: 'Todos os status', value: 'all' },
   { label: 'Pendente', value: 'pending' },
-  { label: 'Em analise', value: 'review' },
-  { label: 'Concluida', value: 'completed' },
+  { label: 'Em análise', value: 'review' },
+  { label: 'Concluída', value: 'completed' },
 ];
 
 const priorityOptions = [
   { label: 'Todas prioridades', value: 'all' },
   { label: 'Alta', value: 'high' },
-  { label: 'Media', value: 'medium' },
+  { label: 'Média', value: 'medium' },
   { label: 'Baixa', value: 'low' },
 ];
 
 function DashboardHeader({ categories = [], filters, onFilterChange, user }) {
-  const firstName = user?.fullName?.split(' ')[0] ?? 'Cidadao';
+  const firstName = user?.fullName?.split(' ')[0] ?? 'Cidadão';
 
   return (
     <header className="dashboard-topbar">
       <div>
         <span className="dashboard-kicker">Central de atendimento</span>
-        <h1>Minhas Solicitacoes</h1>
-        <p>Ola, {firstName}. Acompanhe seus protocolos e proximas etapas em um unico painel.</p>
+        <h1>Minhas Solicitações</h1>
+        <p>Olá, {firstName}. Acompanhe seus protocolos e próximas etapas em um único painel.</p>
       </div>
 
       <details className="filter-menu">

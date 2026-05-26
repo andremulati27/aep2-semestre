@@ -17,8 +17,8 @@ function RegisterPage() {
     <AuthCard
       eyebrow="Cadastro"
       mode="register"
-      subtitle="Crie sua conta para acompanhar solicitacoes e receber atualizacoes do atendimento publico."
-      title="Portal do Cidadao"
+      subtitle="Crie sua conta para acompanhar solicitações e receber atualizações do atendimento público."
+      title="Portal do Cidadão"
     >
       <RegisterForm onSuccess={handleSuccess} />
     </AuthCard>

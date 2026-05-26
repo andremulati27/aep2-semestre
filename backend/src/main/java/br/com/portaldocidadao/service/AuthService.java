@@ -59,14 +59,14 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         UserEntity user = userRepository.findByEmail(normalizeEmail(request.email()))
-                .orElseThrow(() -> new BusinessException("Email ou senha invalidos"));
+                .orElseThrow(() -> new BusinessException("Email ou senha inválidos"));
 
         if (!user.isActive()) {
-            throw new BusinessException("Usuario inativo");
+            throw new BusinessException("Usuário inativo");
         }
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new BusinessException("Email ou senha invalidos");
+            throw new BusinessException("Email ou senha inválidos");
         }
 
         user.setLastLogin(LocalDateTime.now());
@@ -107,14 +107,14 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse session(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Sessao invalida");
+            throw new BusinessException("Sessão inválida");
         }
 
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Sessao invalida"));
+                .orElseThrow(() -> new BusinessException("Sessão inválida"));
 
         if (!user.isActive()) {
-            throw new BusinessException("Usuario inativo");
+            throw new BusinessException("Usuário inativo");
         }
 
         return toResponse(user);
@@ -122,23 +122,23 @@ public class AuthService {
 
     private void ensureUniqueUser(String email, String cpf) {
         if (userRepository.existsByEmail(email)) {
-            throw new BusinessException("Ja existe uma conta cadastrada com este email");
+            throw new BusinessException("Já existe uma conta cadastrada com este email");
         }
 
         if (userRepository.existsByCpf(cpf)) {
-            throw new BusinessException("Ja existe uma conta cadastrada com este CPF");
+            throw new BusinessException("Já existe uma conta cadastrada com este CPF");
         }
     }
 
     private void validatePasswordConfirmation(String password, String confirmPassword) {
         if (!password.equals(confirmPassword)) {
-            throw new BusinessException("Confirmacao de senha nao confere");
+            throw new BusinessException("Confirmação de senha não confere");
         }
     }
 
     private void validateCpf(String cpf) {
         if (cpf.length() != 11 || cpf.chars().distinct().count() == 1) {
-            throw new BusinessException("CPF invalido");
+            throw new BusinessException("CPF inválido");
         }
 
         int firstDigit = calculateCpfDigit(cpf, 9);
@@ -146,7 +146,7 @@ public class AuthService {
 
         if (firstDigit != Character.getNumericValue(cpf.charAt(9))
                 || secondDigit != Character.getNumericValue(cpf.charAt(10))) {
-            throw new BusinessException("CPF invalido");
+            throw new BusinessException("CPF inválido");
         }
     }
 

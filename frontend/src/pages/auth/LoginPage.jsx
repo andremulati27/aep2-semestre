@@ -29,7 +29,7 @@ function LoginPage() {
       showToast('Login realizado com sucesso!');
       navigate('/minhas-solicitacoes', { state: { message: 'Login realizado com sucesso.' } });
     } catch (requestError) {
-      setError(requestError.response?.data?.message ?? 'Email ou senha invalidos.');
+      setError(requestError.response?.data?.message ?? 'Email ou senha inválidos.');
     } finally {
       setIsLoginLoading(false);
     }
@@ -44,9 +44,9 @@ function LoginPage() {
       storeAuth(response.data);
       await syncPreferences();
       showToast('Login realizado com sucesso!');
-      navigate('/minhas-solicitacoes', { state: { message: 'Voce entrou como visitante.' } });
+      navigate('/minhas-solicitacoes', { state: { message: 'Você entrou como visitante.' } });
     } catch {
-      setError('Nao foi possivel iniciar o acesso anonimo agora.');
+      setError('Não foi possível iniciar o acesso anônimo agora.');
     } finally {
       setIsVisitorLoading(false);
     }
@@ -55,10 +55,10 @@ function LoginPage() {
   return (
     <AuthCard
       eyebrow="Acesso"
-      footerNote="O Portal do Cidadao centraliza solicitacoes publicas, acompanhamento de servicos e comunicacao entre cidadaos e orgaos responsaveis."
+      footerNote="O Portal do Cidadão centraliza solicitações públicas, acompanhamento de serviços e comunicação entre cidadãos e órgãos responsáveis."
       mode="login"
       subtitle="Entre com sua conta ou continue como visitante."
-      title="Portal do Cidadao"
+      title="Portal do Cidadão"
     >
       {location.state?.message && <div className="alert alert-success">{location.state.message}</div>}
       {error && <div className="alert alert-danger">{error}</div>}
@@ -99,11 +99,11 @@ function LoginPage() {
         onClick={handleVisitorAccess}
         type="button"
       >
-        {isVisitorLoading ? 'Entrando...' : 'Entrar Anonimamente'}
+        {isVisitorLoading ? 'Entrando...' : 'Entrar anonimamente'}
       </button>
 
       <Link className="btn btn-link auth-create-link" to="/cadastro">
-        Criar Conta
+        Criar conta
       </Link>
     </AuthCard>
   );

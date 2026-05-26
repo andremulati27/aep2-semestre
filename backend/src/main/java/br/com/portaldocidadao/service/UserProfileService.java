@@ -45,7 +45,7 @@ public class UserProfileService {
         UserEntity user = findUser(userId);
 
         if (user.isTemporary()) {
-            throw new BusinessException("Visitantes nao podem alterar foto de perfil");
+            throw new BusinessException("Visitantes não podem alterar foto de perfil");
         }
 
         validateImage(file);
@@ -62,17 +62,17 @@ public class UserProfileService {
             user.setAvatarPath(storedPath.toString());
             return toProfile(userRepository.save(user));
         } catch (IOException exception) {
-            throw new BusinessException("Nao foi possivel salvar a foto de perfil");
+            throw new BusinessException("Não foi possível salvar a foto de perfil");
         }
     }
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private String onlyDigits(String value) {

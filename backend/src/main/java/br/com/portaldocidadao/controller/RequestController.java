@@ -33,12 +33,12 @@ public class RequestController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<ServiceRequestSummaryResponse>>> list(@RequestHeader("X-User-Id") Long userId) {
-        return ResponseEntity.ok(ApiResponse.success("Solicitacoes carregadas", serviceRequestService.listByUser(userId)));
+        return ResponseEntity.ok(ApiResponse.success("Solicitações carregadas", serviceRequestService.listByUser(userId)));
     }
 
     @GetMapping("/dashboard")
     public ResponseEntity<ApiResponse<ServiceRequestDashboardResponse>> dashboard(@RequestHeader("X-User-Id") Long userId) {
-        return ResponseEntity.ok(ApiResponse.success("Resumo de solicitacoes carregado", serviceRequestService.getDashboard(userId)));
+        return ResponseEntity.ok(ApiResponse.success("Resumo de solicitações carregado", serviceRequestService.getDashboard(userId)));
     }
 
     @GetMapping("/{requestId}")
@@ -46,7 +46,7 @@ public class RequestController {
             @RequestHeader("X-User-Id") Long userId,
             @PathVariable Long requestId
     ) {
-        return ResponseEntity.ok(ApiResponse.success("Solicitacao carregada", serviceRequestService.getById(userId, requestId)));
+        return ResponseEntity.ok(ApiResponse.success("Solicitação carregada", serviceRequestService.getById(userId, requestId)));
     }
 
     @PostMapping
@@ -56,7 +56,7 @@ public class RequestController {
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Solicitacao criada com sucesso", serviceRequestService.create(userId, request)));
+                .body(ApiResponse.success("Solicitação criada com sucesso", serviceRequestService.create(userId, request)));
     }
 
     @PatchMapping("/{requestId}/status")
