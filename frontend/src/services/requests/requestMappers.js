@@ -28,6 +28,9 @@ export function mapRequest(request) {
     title: request.title,
     description: request.description,
     category: request.category,
+    location: request.location,
+    occurrenceType: request.occurrenceType,
+    observations: request.observations,
     status: status.label,
     statusKey: status.key,
     statusValue: request.status,
@@ -35,6 +38,7 @@ export function mapRequest(request) {
     priority: priority.label,
     priorityKey: priority.key,
     priorityValue: request.priority,
+    attachmentsCount: request.attachmentsCount ?? 0,
     date: formatDate(request.createdAt),
     progress: request.progress,
   };

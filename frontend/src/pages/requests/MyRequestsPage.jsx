@@ -19,6 +19,7 @@ function MyRequestsPage() {
   const [dashboard, setDashboard] = useState(() => getCachedRequestsDashboard() ?? defaultDashboard);
   const [filters, setFilters] = useState({ category: 'all', priority: 'all', status: 'all' });
   const [isLoading, setIsLoading] = useState(() => !getCachedRequestsDashboard());
+  const [error, setError] = useState('');
   const { preferences } = usePreferences();
   const auth = getStoredAuth();
 
@@ -29,6 +30,12 @@ function MyRequestsPage() {
       .then((data) => {
         if (isMounted) {
           setDashboard(data);
+          setError('');
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setError('Nao foi possivel carregar os dados atualizados agora.');
         }
       })
       .finally(() => {
@@ -48,7 +55,9 @@ function MyRequestsPage() {
     }
 
     const refreshTimer = window.setInterval(() => {
-      getRequestsDashboard().then(setDashboard);
+      getRequestsDashboard()
+        .then(setDashboard)
+        .catch(() => undefined);
     }, 30000);
 
     return () => window.clearInterval(refreshTimer);
@@ -80,6 +89,8 @@ function MyRequestsPage() {
         onFilterChange={handleFilterChange}
         user={auth}
       />
+
+      {error && <div className="dashboard-alert">{error}</div>}
 
       <section className="metric-grid">
         {dashboard.metrics.map((metric) => (
