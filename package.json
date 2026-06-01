@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --timestamp-format \"HH:mm:ss\" -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd backend && mvnw.cmd spring-boot:run -Dspring-boot.run.arguments=--debug=false",
-    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:frontend": "wait-on tcp:8080 && npm --prefix frontend run dev",
     "install:all": "npm install --prefix frontend"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "wait-on": "^8.0.1"
   }
 }
