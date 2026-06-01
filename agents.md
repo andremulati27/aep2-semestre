@@ -587,7 +587,7 @@ Executado em 2026-06-01:
 ## 27. Controle de Branches
 
 Branch atual:
-- `feature/full-system-stabilization`
+- `develop`
 
 Branch base:
 - `feature/system-stabilization`
@@ -596,7 +596,8 @@ Branch alvo:
 - `develop`
 
 Merge:
-- Pendente nesta etapa até conclusão da validação final e merge local.
+- Realizado localmente em `develop` pelo merge commit `c6fabd9` (`merge: integrate full system stabilization`).
+- A branch `feature/full-system-stabilization` permanece como origem da revisão completa.
 
 ## 28. Histórico Técnico
 
@@ -639,6 +640,7 @@ Merge:
 - Runtime passou a esperar backend antes de iniciar frontend.
 - Removidos warnings críticos do console e startup.
 - Validado fluxo real com persistência após restart.
+- Merge local realizado para `develop`.
 
 ## 29. Histórico de Commits Recentes
 
@@ -665,3 +667,5 @@ Merge:
 - `422b5a3` - `fix(console): resolve frontend runtime and console errors`
 - `9319554` - `refactor(auth): stabilize session persistence`
 - `01e7f9e` - `fix(runtime): wait for backend readiness during startup`
+- `f2c5a24` - `docs(project): synchronize agents.md with full review`
+- `c6fabd9` - `merge: integrate full system stabilization`
