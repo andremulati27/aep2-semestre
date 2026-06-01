@@ -11,12 +11,19 @@ export const defaultPreferences = {
   autoRefresh: false,
 };
 
+export function normalizePreferences(preferences) {
+  return {
+    ...defaultPreferences,
+    ...(preferences && typeof preferences === 'object' ? preferences : {}),
+  };
+}
+
 export async function getPreferences() {
   const response = await api.get('/preferences');
-  return response.data.data;
+  return normalizePreferences(response.data?.data);
 }
 
 export async function updatePreferences(payload) {
   const response = await api.put('/preferences', payload);
-  return response.data.data;
+  return normalizePreferences(response.data?.data);
 }

@@ -4,6 +4,7 @@ import { getStoredAuth, persistAuthStorageMode } from '@/services/auth/authStora
 import {
   defaultPreferences,
   getPreferences,
+  normalizePreferences,
   updatePreferences,
 } from '@/services/preferences/preferencesService.js';
 import { useTheme } from '@/contexts/ThemeContext.jsx';
@@ -28,13 +29,16 @@ export function PreferencesProvider({ children }) {
     setIsPreferencesLoading(true);
 
     try {
-      const nextPreferences = await getPreferences();
+      const nextPreferences = normalizePreferences(await getPreferences());
       setPreferences(nextPreferences);
       setTheme(nextPreferences.darkMode ? 'dark' : 'light');
       document.documentElement.dataset.compact = String(nextPreferences.compactMode);
       persistAuthStorageMode(nextPreferences.keepLogged);
       return nextPreferences;
     } catch {
+      setPreferences(defaultPreferences);
+      setTheme(defaultPreferences.darkMode ? 'dark' : 'light');
+      document.documentElement.dataset.compact = String(defaultPreferences.compactMode);
       return defaultPreferences;
     } finally {
       setIsPreferencesLoading(false);
@@ -43,7 +47,8 @@ export function PreferencesProvider({ children }) {
 
   const savePreferences = useCallback(
     async (patch) => {
-      const optimisticPreferences = { ...preferences, ...patch };
+      const currentPreferences = normalizePreferences(preferences);
+      const optimisticPreferences = normalizePreferences({ ...currentPreferences, ...patch });
       setPreferences(optimisticPreferences);
       setTheme(optimisticPreferences.darkMode ? 'dark' : 'light');
       document.documentElement.dataset.compact = String(optimisticPreferences.compactMode);
@@ -55,17 +60,17 @@ export function PreferencesProvider({ children }) {
       }
 
       try {
-        const savedPreferences = await updatePreferences(patch);
+        const savedPreferences = normalizePreferences(await updatePreferences(patch));
         setPreferences(savedPreferences);
         setTheme(savedPreferences.darkMode ? 'dark' : 'light');
         document.documentElement.dataset.compact = String(savedPreferences.compactMode);
         persistAuthStorageMode(savedPreferences.keepLogged);
         return savedPreferences;
       } catch (error) {
-        setPreferences(preferences);
-        setTheme(preferences.darkMode ? 'dark' : 'light');
-        document.documentElement.dataset.compact = String(preferences.compactMode);
-        persistAuthStorageMode(preferences.keepLogged);
+        setPreferences(currentPreferences);
+        setTheme(currentPreferences.darkMode ? 'dark' : 'light');
+        document.documentElement.dataset.compact = String(currentPreferences.compactMode);
+        persistAuthStorageMode(currentPreferences.keepLogged);
         throw error;
       }
     },
