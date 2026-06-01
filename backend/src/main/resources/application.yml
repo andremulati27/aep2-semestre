@@ -17,7 +17,7 @@ spring:
       enabled: true
       force: true
   datasource:
-    url: jdbc:h2:mem:portalcidadao
+    url: jdbc:h2:file:./data/portalcidadao;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
     username: sa
     password:
     driver-class-name: org.h2.Driver
@@ -29,7 +29,7 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -37,3 +37,8 @@ spring:
 app:
   cors:
     allowed-origin: http://localhost:5173
+
+portal:
+  uploads:
+    requests-path: uploads/requests
+    avatars-path: uploads/avatars

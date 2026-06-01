@@ -25,6 +25,7 @@ frontend/pnpm-debug.log*
 
 # Backend
 backend/target/
+backend/data/
 backend/uploads/
 backend/.mvn/wrapper/maven-wrapper.jar
 backend/.mvn/wrapper/MavenWrapperDownloader.java
