@@ -11,7 +11,7 @@ import {
 import { memo, useMemo } from 'react';
 
 function RequestsStatusLineChart({ data }) {
-  const chartData = useMemo(() => data, [data]);
+  const chartData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   return (
     <section className="dashboard-panel">

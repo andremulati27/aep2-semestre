@@ -17,26 +17,44 @@ function ProfilePage() {
     notificationsEnabled: false,
   });
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [avatarPreview, setAvatarPreview] = useState('');
   const isVisitor = Boolean(profile.temporary || auth?.temporary);
 
   useEffect(() => {
     getProfile()
       .then(setProfile)
-      .catch(() => undefined);
+      .catch(() => setError('Não foi possível carregar o perfil agora.'));
   }, []);
+
+  useEffect(
+    () => () => {
+      if (avatarPreview) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    },
+    [avatarPreview],
+  );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const updatedProfile = await updateProfile({
-      fullName: profile.fullName,
-      phone: profile.phone,
-      notificationsEnabled: profile.notificationsEnabled,
-    });
-    setProfile(updatedProfile);
-    updateStoredAuth({ fullName: updatedProfile.fullName, email: updatedProfile.email });
-    setMessage('Perfil atualizado com sucesso.');
-    showToast('Perfil atualizado com sucesso.');
+    setError('');
+
+    try {
+      const updatedProfile = await updateProfile({
+        fullName: profile.fullName,
+        phone: profile.phone,
+        notificationsEnabled: profile.notificationsEnabled,
+      });
+      setProfile(updatedProfile);
+      updateStoredAuth({ fullName: updatedProfile.fullName, email: updatedProfile.email });
+      setMessage('Perfil atualizado com sucesso.');
+      showToast('Perfil atualizado com sucesso.');
+    } catch (requestError) {
+      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível salvar o perfil agora.';
+      setError(errorMessage);
+      showToast(errorMessage, 'error');
+    }
   };
 
   const handleAvatarUpload = async (file) => {
@@ -44,10 +62,19 @@ function ProfilePage() {
       return;
     }
 
-    setAvatarPreview(URL.createObjectURL(file));
-    const updatedProfile = await uploadAvatar(file);
-    setProfile(updatedProfile);
-    showToast('Foto de perfil atualizada.');
+    setError('');
+    const nextPreview = URL.createObjectURL(file);
+    setAvatarPreview(nextPreview);
+
+    try {
+      const updatedProfile = await uploadAvatar(file);
+      setProfile(updatedProfile);
+      showToast('Foto de perfil atualizada.');
+    } catch (requestError) {
+      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível atualizar a foto.';
+      setError(errorMessage);
+      showToast(errorMessage, 'error');
+    }
   };
 
   return (
@@ -62,6 +89,7 @@ function ProfilePage() {
 
       <section className="dashboard-panel form-panel">
         {message && <div className="alert alert-success">{message}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
         <div className="profile-summary">
           <div className="profile-avatar">
             {isVisitor ? (

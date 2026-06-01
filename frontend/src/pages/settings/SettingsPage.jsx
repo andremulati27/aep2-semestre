@@ -2,6 +2,7 @@ import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { useState } from 'react';
 import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
+import { normalizePreferences } from '@/services/preferences/preferencesService.js';
 
 const preferenceGroups = [
   {
@@ -26,11 +27,12 @@ const preferenceGroups = [
 
 function SettingsPage() {
   const { isPreferencesLoading, preferences, savePreferences } = usePreferences();
+  const safePreferences = normalizePreferences(preferences);
   const { showToast } = useToast();
   const [savingKey, setSavingKey] = useState('');
 
   const handleToggle = async (key) => {
-    const nextValue = !preferences[key];
+    const nextValue = !safePreferences[key];
     setSavingKey(key);
 
     try {
@@ -65,8 +67,9 @@ function SettingsPage() {
                     <span>{description}</span>
                   </div>
                   <button
-                    aria-pressed={Boolean(preferences[key])}
-                    className={`switch-control ${preferences[key] ? 'is-on' : ''}`}
+                    aria-label={`${safePreferences[key] ? 'Desativar' : 'Ativar'} ${label}`}
+                    aria-pressed={Boolean(safePreferences[key])}
+                    className={`switch-control ${safePreferences[key] ? 'is-on' : ''}`}
                     disabled={isPreferencesLoading || Boolean(savingKey)}
                     onClick={() => handleToggle(key)}
                     type="button"

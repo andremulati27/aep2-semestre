@@ -8,6 +8,7 @@ import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { getStoredAuth } from '@/services/auth/authStorage.js';
 import { getCachedRequestsDashboard, getRequestsDashboard } from '@/services/requests/requestsService.js';
+import { defaultPreferences, normalizePreferences } from '@/services/preferences/preferencesService.js';
 
 const defaultDashboard = {
   metrics: [],
@@ -15,12 +16,21 @@ const defaultDashboard = {
   requests: [],
 };
 
+function normalizeDashboard(dashboard) {
+  return {
+    metrics: Array.isArray(dashboard?.metrics) ? dashboard.metrics : [],
+    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : [],
+    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : [],
+  };
+}
+
 function MyRequestsPage() {
-  const [dashboard, setDashboard] = useState(() => getCachedRequestsDashboard() ?? defaultDashboard);
+  const [dashboard, setDashboard] = useState(() => normalizeDashboard(getCachedRequestsDashboard() ?? defaultDashboard));
   const [filters, setFilters] = useState({ category: 'all', priority: 'all', status: 'all' });
   const [isLoading, setIsLoading] = useState(() => !getCachedRequestsDashboard());
   const [error, setError] = useState('');
   const { preferences } = usePreferences();
+  const safePreferences = normalizePreferences(preferences ?? defaultPreferences);
   const auth = getStoredAuth();
 
   useEffect(() => {
@@ -29,7 +39,7 @@ function MyRequestsPage() {
     getRequestsDashboard()
       .then((data) => {
         if (isMounted) {
-          setDashboard(data);
+          setDashboard(normalizeDashboard(data));
           setError('');
         }
       })
@@ -50,29 +60,32 @@ function MyRequestsPage() {
   }, []);
 
   useEffect(() => {
-    if (!preferences.autoRefresh) {
+    if (!safePreferences?.autoRefresh) {
       return undefined;
     }
 
     const refreshTimer = window.setInterval(() => {
       getRequestsDashboard()
-        .then(setDashboard)
+        .then((data) => setDashboard(normalizeDashboard(data)))
         .catch(() => undefined);
     }, 30000);
 
     return () => window.clearInterval(refreshTimer);
-  }, [preferences.autoRefresh]);
+  }, [safePreferences?.autoRefresh]);
 
+  const requests = dashboard.requests;
+  const metrics = dashboard.metrics;
+  const statusChart = dashboard.statusChart;
   const categories = useMemo(
-    () => [...new Set(dashboard.requests.map((request) => request.category))],
-    [dashboard.requests],
+    () => [...new Set(requests.map((request) => request?.category).filter(Boolean))],
+    [requests],
   );
 
-  const visibleRequests = preferences.showRecentHistory ? dashboard.requests : [];
+  const visibleRequests = safePreferences?.showRecentHistory ? requests : [];
   const filteredRequests = visibleRequests.filter((request) => {
-    const statusMatches = filters.status === 'all' || request.statusKey === filters.status;
-    const priorityMatches = filters.priority === 'all' || request.priorityKey === filters.priority;
-    const categoryMatches = filters.category === 'all' || request.category === filters.category;
+    const statusMatches = filters.status === 'all' || request?.statusKey === filters.status;
+    const priorityMatches = filters.priority === 'all' || request?.priorityKey === filters.priority;
+    const categoryMatches = filters.category === 'all' || request?.category === filters.category;
 
     return statusMatches && priorityMatches && categoryMatches;
   });
@@ -93,7 +106,7 @@ function MyRequestsPage() {
       {error && <div className="dashboard-alert">{error}</div>}
 
       <section className="metric-grid">
-        {dashboard.metrics.map((metric) => (
+        {metrics.map((metric) => (
           <MetricCard
             icon={metric.icon}
             id={metric.id}
@@ -105,7 +118,7 @@ function MyRequestsPage() {
         ))}
       </section>
 
-      {isLoading && dashboard.requests.length === 0 ? (
+      {isLoading && requests.length === 0 ? (
         <section className="dashboard-skeleton" aria-label="Carregando solicitações">
           <span />
           <span />
@@ -114,8 +127,8 @@ function MyRequestsPage() {
       ) : (
         <>
           <section className="dashboard-grid">
-            <RequestsStatusLineChart data={dashboard.statusChart} />
-            <RatingCard requests={dashboard.requests} />
+            <RequestsStatusLineChart data={statusChart} />
+            <RatingCard requests={requests} />
           </section>
 
           <section className="dashboard-grid dashboard-grid--requests">

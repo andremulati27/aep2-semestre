@@ -1,8 +1,10 @@
 import axios from 'axios';
 import { clearAuth, getStoredAuth } from '@/services/auth/authStorage.js';
+import { logClientError } from '@/services/logger/logger.js';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api',
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -24,6 +26,12 @@ api.interceptors.response.use(
     if ([401, 403].includes(error.response?.status)) {
       clearAuth();
     }
+
+    logClientError('api', error, {
+      method: error.config?.method,
+      status: error.response?.status,
+      url: error.config?.url,
+    });
 
     return Promise.reject(error);
   },

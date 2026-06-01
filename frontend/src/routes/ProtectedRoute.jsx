@@ -22,7 +22,7 @@ function ProtectedRoute({ children }) {
 
       try {
         const response = await getSession();
-        updateStoredAuth({ ...response.data, token: auth.token });
+        updateStoredAuth({ ...response.data, token: auth.token, sessionValidatedAt: new Date().toISOString() });
 
         if (isMounted) {
           setSessionStatus('ready');

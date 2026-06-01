@@ -14,8 +14,12 @@ const priorityOptions = [
   { label: 'Baixa', value: 'low' },
 ];
 
-function DashboardHeader({ categories = [], filters, onFilterChange, user }) {
+const defaultFilters = { category: 'all', priority: 'all', status: 'all' };
+
+function DashboardHeader({ categories = [], filters = defaultFilters, onFilterChange = () => undefined, user }) {
   const firstName = user?.fullName?.split(' ')[0] ?? 'Cidadão';
+  const safeFilters = { ...defaultFilters, ...filters };
+  const safeCategories = Array.isArray(categories) ? categories : [];
 
   return (
     <header className="dashboard-topbar">
@@ -33,7 +37,7 @@ function DashboardHeader({ categories = [], filters, onFilterChange, user }) {
         <div className="filter-menu__panel">
           <label>
             Status
-            <select value={filters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
+            <select value={safeFilters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
               {statusOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -43,7 +47,7 @@ function DashboardHeader({ categories = [], filters, onFilterChange, user }) {
           </label>
           <label>
             Prioridade
-            <select value={filters.priority} onChange={(event) => onFilterChange('priority', event.target.value)}>
+            <select value={safeFilters.priority} onChange={(event) => onFilterChange('priority', event.target.value)}>
               {priorityOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -53,9 +57,9 @@ function DashboardHeader({ categories = [], filters, onFilterChange, user }) {
           </label>
           <label>
             Categoria
-            <select value={filters.category} onChange={(event) => onFilterChange('category', event.target.value)}>
+            <select value={safeFilters.category} onChange={(event) => onFilterChange('category', event.target.value)}>
               <option value="all">Todas categorias</option>
-              {categories.map((category) => (
+              {safeCategories.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>

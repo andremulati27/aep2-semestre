@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext.jsx';
@@ -21,9 +21,20 @@ function CreateRequestPage() {
   const [attachments, setAttachments] = useState([]);
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const attachmentPreviews = useMemo(
+    () => attachments.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [attachments],
+  );
+
+  useEffect(
+    () => () => {
+      attachmentPreviews.forEach((preview) => URL.revokeObjectURL(preview.url));
+    },
+    [attachmentPreviews],
+  );
 
   const handleFiles = (files) => {
-    const nextFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
+    const nextFiles = Array.from(files ?? []).filter((file) => file.type.startsWith('image/'));
     setAttachments((currentFiles) => [...currentFiles, ...nextFiles].slice(0, 4));
   };
 
@@ -145,9 +156,9 @@ function CreateRequestPage() {
           </div>
           {attachments.length > 0 && (
             <div className="upload-preview-grid">
-              {attachments.map((file, index) => (
+              {attachmentPreviews.map(({ file, url }, index) => (
                 <div className="upload-preview" key={`${file.name}-${index}`}>
-                  <img alt={file.name} src={URL.createObjectURL(file)} />
+                  <img alt={file.name} src={url} />
                   <button onClick={() => removeAttachment(index)} type="button">
                     <X aria-hidden="true" size={14} />
                   </button>

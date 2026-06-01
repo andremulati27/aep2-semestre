@@ -81,16 +81,16 @@ public class UserProfileService {
 
     private void validateImage(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new BusinessException("Imagem e obrigatoria");
+            throw new BusinessException("Imagem é obrigatória");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new BusinessException("Apenas imagens sao permitidas");
+            throw new BusinessException("Apenas imagens são permitidas");
         }
 
         if (file.getSize() > 5 * 1024 * 1024) {
-            throw new BusinessException("Imagem deve ter no maximo 5MB");
+            throw new BusinessException("Imagem deve ter no máximo 5MB");
         }
     }
 

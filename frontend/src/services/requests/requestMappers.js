@@ -20,38 +20,41 @@ const iconMap = {
 };
 
 export function mapRequest(request) {
-  const status = statusMap[request.status] ?? statusMap.PENDENTE;
-  const priority = priorityMap[request.priority] ?? priorityMap.MEDIA;
+  const status = statusMap[request?.status] ?? statusMap.PENDENTE;
+  const priority = priorityMap[request?.priority] ?? priorityMap.MEDIA;
 
   return {
-    id: request.id,
-    title: request.title,
-    description: request.description,
-    category: request.category,
-    location: request.location,
-    occurrenceType: request.occurrenceType,
-    observations: request.observations,
+    id: request?.id ?? crypto.randomUUID(),
+    title: request?.title ?? 'Solicitação sem título',
+    description: request?.description ?? '',
+    category: request?.category ?? 'Geral',
+    location: request?.location ?? '',
+    occurrenceType: request?.occurrenceType ?? '',
+    observations: request?.observations ?? '',
     status: status.label,
     statusKey: status.key,
-    statusValue: request.status,
-    assignedTo: request.assignedTo ?? 'Triagem municipal',
+    statusValue: request?.status ?? 'PENDENTE',
+    assignedTo: request?.assignedTo ?? 'Triagem municipal',
     priority: priority.label,
     priorityKey: priority.key,
-    priorityValue: request.priority,
-    attachmentsCount: request.attachmentsCount ?? 0,
-    date: formatDate(request.createdAt),
-    progress: request.progress,
+    priorityValue: request?.priority ?? 'MEDIA',
+    attachmentsCount: request?.attachmentsCount ?? 0,
+    date: formatDate(request?.createdAt),
+    progress: Number.isFinite(request?.progress) ? request.progress : 20,
   };
 }
 
 export function mapDashboard(summary) {
+  const metrics = Array.isArray(summary?.metrics) ? summary.metrics : [];
+  const requests = Array.isArray(summary?.requests) ? summary.requests : [];
+
   return {
-    metrics: summary.metrics.map((metric) => ({
+    metrics: metrics.map((metric) => ({
       ...metric,
       icon: iconMap[metric.id] ?? Inbox,
     })),
-    statusChart: summary.statusChart,
-    requests: summary.requests.map(mapRequest),
+    statusChart: Array.isArray(summary?.statusChart) ? summary.statusChart : [],
+    requests: requests.map(mapRequest),
   };
 }
 
