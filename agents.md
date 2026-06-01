@@ -8,7 +8,7 @@ Stack:
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
 - Gráficos e ícones: Recharts, Lucide React
 - Backend: Spring Boot, Java 21, Maven Wrapper, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
-- Banco: H2 em memória para desenvolvimento local
+- Banco: H2 em arquivo para desenvolvimento local persistente
 - Runtime raiz: `npm run dev` com `concurrently`
 
 Arquitetura:
@@ -19,7 +19,23 @@ Arquitetura:
 - Persistência real em H2 para usuários, acessos, solicitações, anexos, avaliações e preferências
 - Upload local modular em `backend/uploads/requests` e `backend/uploads/avatars`
 
-## 2. System Stabilization
+## 2. Full System Review
+
+Revisado em 2026-06-01:
+- Providers, contexts, rotas protegidas, services, dashboard, requests, settings, profile e uploads.
+- Controllers, services, repositories, DTOs, exceptions, encoding e configuração H2.
+- Console do navegador em fluxo de navegação e sessão inválida.
+- Runtime integrado com frontend aguardando backend antes de iniciar o Vite.
+
+Problemas eliminados:
+- Tela branca potencial em `Minhas Solicitações` por arrays/preferências indefinidos.
+- Cache local corrompido derrubando renderização.
+- Sessão local inválida disparando chamadas quebradas.
+- Warnings futuros do React Router.
+- Warnings de startup do Spring Security, JPA open-in-view e H2 dialect explícito.
+- Proxy errors no Vite durante startup do backend.
+
+## 3. System Stabilization
 
 Estabilizado nesta etapa:
 - Crash pós-login corrigido com revalidação real de sessão em rotas protegidas.
@@ -34,8 +50,26 @@ Estado atual:
 - H2 sobe junto com o backend Spring Boot.
 - APIs reais respondem via backend e via proxy do Vite.
 - Textos e responses foram padronizados em UTF-8 com acentos.
+- ErrorBoundary global impede tela branca em erro React inesperado.
+- Storage seguro recupera automaticamente JSON inválido.
+- Console review final não encontrou erros ou warnings críticos.
 
-## 3. Unified Execution
+## 4. Runtime Stabilization
+
+Execução integrada atual:
+- Backend inicia com Maven Wrapper.
+- Frontend aguarda a porta `8080` com `wait-on` antes de iniciar Vite.
+- `concurrently` mantém logs separados.
+- `--kill-others-on-fail` encerra o outro processo caso um lado falhe.
+- `--debug=false` neutraliza variável de ambiente `DEBUG` da máquina local no Spring Boot.
+
+Comando:
+```bash
+npm install
+npm run dev
+```
+
+## 5. Unified Execution
 
 Arquivos:
 - `package.json`
@@ -44,6 +78,7 @@ Arquivos:
 - `backend/mvnw.cmd`
 - `backend/.mvn/wrapper/maven-wrapper.properties`
 - `backend/.mvn/wrapper/maven-wrapper.jar`
+- `wait-on` no runtime raiz
 
 Scripts raiz:
 ```bash
@@ -53,7 +88,7 @@ npm run dev
 
 O script `dev` inicia:
 - Backend: `cd backend && mvnw.cmd spring-boot:run`
-- Frontend: `npm --prefix frontend run dev`
+- Frontend: `wait-on tcp:8080 && npm --prefix frontend run dev`
 
 Melhorias:
 - Logs separados por processo com `concurrently`.
@@ -65,7 +100,32 @@ Portas:
 - Backend: `8080`
 - H2 Console: `8080/h2-console`
 
-## 4. UTF-8 Standardization
+## 6. Error Boundary System
+
+Arquivos:
+- `frontend/src/components/errors/ErrorBoundary.jsx`
+- `frontend/src/services/logger/logger.js`
+
+Comportamento:
+- Captura erros React globais.
+- Renderiza fallback elegante em vez de tela branca.
+- Registra detalhes em `console.debug` no desenvolvimento sem gerar erro vermelho tratado.
+
+## 7. Safe Storage And Crash Prevention
+
+Arquivos:
+- `frontend/src/services/storage/safeStorage.js`
+- `frontend/src/services/auth/authStorage.js`
+- `frontend/src/services/requests/requestsService.js`
+
+Melhorias:
+- `localStorage` e `sessionStorage` usam try/catch centralizado.
+- JSON inválido é removido automaticamente.
+- Auth local exige `userId` válido e token UUID.
+- Cache do dashboard é normalizado antes de renderizar.
+- Preferências são normalizadas contra `defaultPreferences`.
+
+## 8. UTF-8 Standardization
 
 Frontend:
 - `index.html` possui `<meta charset="UTF-8" />`.
@@ -80,7 +140,7 @@ Backend:
 Banco:
 - H2 em memória recebe payloads JSON UTF-8 corretamente.
 
-## 5. Real Authentication
+## 9. Real Authentication
 
 Endpoints:
 - `POST /api/auth/register`
@@ -103,7 +163,7 @@ Pendente:
 - Substituir token UUID por JWT assinado.
 - Derivar usuário autenticado do token, removendo `X-User-Id`.
 
-## 6. Session Management
+## 10. Session Management
 
 Frontend:
 - `authStorage.js` centraliza leitura, escrita, atualização e limpeza da sessão.
@@ -112,13 +172,14 @@ Frontend:
 - `keepLogged=true` usa `localStorage`.
 - `keepLogged=false` usa `sessionStorage`.
 - `ProtectedRoute` valida token local e usuário no backend antes de liberar a rota.
+- Tokens locais fora do formato UUID são descartados sem chamar API.
 
 Backend:
 - `/api/auth/session` recarrega sessão por `X-User-Id`.
 - `/api/auth/logout` estabiliza contrato REST para encerramento de sessão.
 - Header ausente retorna resposta padronizada de sessão inválida.
 
-## 7. Dynamic Dashboard
+## 11. Dynamic Dashboard
 
 Rota:
 - `/minhas-solicitacoes`
@@ -150,8 +211,9 @@ Histórico:
 - Coluna de responsável removida
 - Exibe protocolo, título, categoria, status, prioridade, data, anexos e andamento
 - Layout responsivo em tabela/card híbrido
+- Renderização segura com arrays padrão para métricas, gráfico, histórico e avaliações.
 
-## 8. Request Improvements
+## 12. Request Improvements
 
 Campos de criação:
 - `title`
@@ -177,7 +239,7 @@ Endpoints:
 - `GET /api/requests/{requestId}/attachments`
 - `POST /api/requests/{requestId}/attachments`
 
-## 9. Upload System
+## 13. Upload System
 
 Request Attachment:
 - Entity: `RequestAttachmentEntity`
@@ -206,13 +268,14 @@ Frontend:
 - Preview local antes do envio
 - Upload após criação da solicitação
 - Preparado para múltiplos anexos
+- Preview de anexo revoga URLs temporárias para evitar vazamento de memória
 
 Avatar:
 - Endpoint `POST /api/profile/avatar`
 - Persiste `avatarPath` em `UserEntity`
 - Visitantes temporários não podem alterar avatar
 
-## 10. Profile Module
+## 14. Profile Module
 
 Endpoints:
 - `GET /api/profile`
@@ -233,8 +296,9 @@ Regras:
 - Usuário visitante visualiza `Usuário Visitante`.
 - Visitante não vê dados pessoais editáveis e não pode enviar avatar.
 - Atualização de perfil sincroniza storage local quando nome/email mudam.
+- Perfil possui fallback de erro visual e upload de avatar tratado com toast.
 
-## 11. Settings Persistence
+## 15. Settings Persistence
 
 Endpoint:
 - `GET /api/preferences`
@@ -259,8 +323,9 @@ Melhorias:
 - Loading individual por switch
 - Toast de sucesso/erro
 - `notifications` sincroniza `UserEntity.notificationsEnabled`
+- Switches usam preferências normalizadas e `aria-label` para acessibilidade.
 
-## 12. Theme Refinements
+## 16. Theme Refinements
 
 Tema escuro refinado:
 - cinza grafite
@@ -287,7 +352,7 @@ Aplicação:
 - toasts
 - formulários
 
-## 13. API Stabilization
+## 17. API Standardization
 
 Auth:
 - register
@@ -323,8 +388,21 @@ Integração:
 - Axios usa `/api` por padrão.
 - Vite encaminha `/api` para `http://localhost:8080`.
 - `X-User-Id` segue como ponte provisória até JWT completo.
+- Axios tem timeout de 15s.
+- Falhas tratadas são logadas em `console.debug` no desenvolvimento.
 
-## 14. Performance Optimization
+## 18. Persistent Database
+
+H2:
+- Modo arquivo em `backend/data/portalcidadao`.
+- JDBC URL: `jdbc:h2:file:./data/portalcidadao;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE`
+- Dados persistem após reiniciar o backend.
+- `backend/data/` é ignorado no Git.
+
+Validado:
+- Cadastro, solicitação, preferências e perfil permaneceram disponíveis após restart do runtime.
+
+## 19. Performance Optimization
 
 Implementado:
 - Lazy loading por rota
@@ -335,8 +413,9 @@ Implementado:
 - Animação curta no gráfico
 - Build com chunks separados
 - Revalidação de sessão isolada em rota protegida para evitar tela quebrada
+- Frontend espera backend ficar pronto antes de iniciar, evitando chamadas prematuras.
 
-## 15. Estrutura Atual
+## 20. Estrutura Atual
 
 ```text
 portal-do-cidadao/
@@ -373,7 +452,7 @@ portal-do-cidadao/
 `-- README.md
 ```
 
-## 16. Ambiente
+## 21. Ambiente
 
 Execução unificada:
 ```bash
@@ -400,11 +479,29 @@ mvnw.cmd spring-boot:run
 ```
 
 H2:
-- JDBC URL: `jdbc:h2:mem:portalcidadao`
+- JDBC URL: `jdbc:h2:file:./data/portalcidadao`
 - Usuário: `sa`
 - Senha: vazia
 
-## 17. Validação Técnica
+## 22. Console Error Review
+
+Executado em 2026-06-01 com Chrome via CDP:
+- `/login`
+- `/minhas-solicitacoes`
+- `/configuracoes`
+- `/perfil`
+- sessão local inválida
+- retorno para rota protegida
+
+Resultado:
+- `issueCount: 0`
+- `whiteScreen: false`
+- sem React errors
+- sem warnings críticos
+- sem erros de rota
+- sem erro de provider/context
+
+## 23. Validação Técnica
 
 Executado em 2026-05-26:
 - `npm run lint` em `frontend`: passou
@@ -431,7 +528,16 @@ Resultado do fluxo:
 - perfil atualizado: sim
 - dashboard final: 1 solicitação
 
-## 18. Problemas Corrigidos
+Executado em 2026-06-01:
+- `npm run lint` em `frontend`: passou
+- `npm run build` em `frontend`: passou
+- `backend/mvnw.cmd test`: passou
+- `npm run dev` na raiz: passou com frontend 5173 e backend 8080
+- Log de startup sem `WARN`, `ERROR`, proxy error, senha Spring gerada ou open-in-view warning
+- Console review via Chrome CDP: passou com zero issues
+- Persistência H2 em arquivo após restart: passou
+
+## 24. Problemas Corrigidos
 
 - Site caindo após login por sessão local não revalidada.
 - Storage de autenticação sem notificação para layout.
@@ -443,19 +549,25 @@ Resultado do fluxo:
 - Wrapper Windows quebrando ao receber path com barra final.
 - Textos sem acentuação em frontend, backend e validações.
 - Artefatos gerados (`node_modules`, `backend/uploads`) agora ignorados.
+- Tela branca potencial no dashboard por estado incompleto.
+- Warnings do React Router v7 eliminados por future flags.
+- Proxy errors no startup eliminados com `wait-on`.
+- Warnings Spring Security/open-in-view/H2 dialect removidos.
+- H2 deixou de perder dados ao reiniciar.
+- Storage local inválido agora é descartado sem quebrar renderização.
 
-## 19. Riscos e Pendências Reais
+## 25. Riscos e Pendências Reais
 
 - JWT completo ainda não foi implementado.
 - `X-User-Id` ainda é ponte provisória.
 - Upload local ainda não possui endpoint público para servir binários com segurança.
-- H2 em memória perde dados ao reiniciar.
 - Ainda não há migrations.
 - Ainda não há testes automatizados de integração frontend/backend.
 - Sidebar mobile recolhível ainda está pendente.
 - OpenAPI ainda está pendente.
+- H2 em arquivo ainda é ambiente local; produção futura deve usar banco dedicado.
 
-## 20. Melhorias Futuras Planejadas
+## 26. Melhorias Futuras Planejadas
 
 - JWT avançado
 - Refresh token
@@ -472,10 +584,10 @@ Resultado do fluxo:
 - OpenAPI
 - CI/CD
 
-## 21. Controle de Branches
+## 27. Controle de Branches
 
 Branch atual:
-- `develop`
+- `feature/full-system-stabilization`
 
 Branch base:
 - `feature/system-stabilization`
@@ -484,10 +596,9 @@ Branch alvo:
 - `develop`
 
 Merge:
-- Realizado localmente em `develop` pelo merge commit `a091b87` (`merge: integrate system runtime fixes`).
-- A branch `feature/system-runtime-fixes` permanece como origem da estabilização.
+- Pendente nesta etapa até conclusão da validação final e merge local.
 
-## 22. Histórico Técnico
+## 28. Histórico Técnico
 
 2026-05-14:
 - Criada estrutura inicial frontend/backend.
@@ -518,7 +629,18 @@ Merge:
 - Validado fluxo real ponta a ponta via API.
 - Merge local realizado para `develop`.
 
-## 23. Histórico de Commits Recentes
+2026-06-01:
+- Criada branch `feature/full-system-stabilization`.
+- Implementado ErrorBoundary global.
+- Criado storage seguro para local/session storage.
+- Dashboard, gráfico, histórico, avaliações e filtros receberam normalização defensiva.
+- Preferências e tema passaram a normalizar dados antes de aplicar estado global.
+- H2 configurado em modo arquivo persistente.
+- Runtime passou a esperar backend antes de iniciar frontend.
+- Removidos warnings críticos do console e startup.
+- Validado fluxo real com persistência após restart.
+
+## 29. Histórico de Commits Recentes
 
 - `94fc56b` - `fix(auth): resolve crash after login`
 - `cd3073f` - `fix(session): stabilize authentication persistence`
@@ -531,3 +653,15 @@ Merge:
 - `76fbfd7` - `refactor(runtime): ignore generated runtime artifacts`
 - Commit atual - `docs(project): synchronize agents.md with stabilization updates`
 - `a091b87` - `merge: integrate system runtime fixes`
+- `33402e6` - `fix(dashboard): resolve white screen and unsafe states`
+- `10aea1c` - `fix(storage): add safe localStorage recovery`
+- `8927980` - `feat(error-boundary): implement global crash protection`
+- `92123aa` - `refactor(frontend): stabilize providers and contexts`
+- `802c45e` - `refactor(requests): improve request synchronization`
+- `bb604fb` - `refactor(api): standardize backend responses`
+- `f218a5d` - `feat(database): persist h2 database in file mode`
+- `e2a405c` - `refactor(backend): improve persistence stability`
+- `313644d` - `fix(runtime): improve application runtime stability`
+- `422b5a3` - `fix(console): resolve frontend runtime and console errors`
+- `9319554` - `refactor(auth): stabilize session persistence`
+- `01e7f9e` - `fix(runtime): wait for backend readiness during startup`

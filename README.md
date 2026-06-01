@@ -6,7 +6,7 @@ Sistema para abertura, acompanhamento e gestão de solicitações de serviços p
 
 - Frontend: React, Vite, React Router, Axios, Bootstrap 5
 - Backend: Spring Boot, Java 21, Maven Wrapper, Spring Web, Spring Data JPA, Spring Security, Lombok, Validation
-- Banco de dados: H2 local
+- Banco de dados: H2 local em arquivo
 
 ## Estrutura
 
@@ -59,17 +59,17 @@ Console H2: `http://localhost:8080/h2-console`
 
 Credenciais H2 locais:
 
-- JDBC URL: `jdbc:h2:mem:portalcidadao`
+- JDBC URL: `jdbc:h2:file:./data/portalcidadao`
 - Usuário: `sa`
 - Senha: vazia
 
 ## Git Flow
 
-- `main`: producao
-- `develop`: homologacao e desenvolvimento integrado
+- `main`: produção
+- `develop`: homologação e desenvolvimento integrado
 - `feature/*`: novas funcionalidades
-- `fix/*`: correcoes
-- `hotfix/*`: correcoes urgentes em producao
-- `release/*`: preparacao de versoes
+- `fix/*`: correções
+- `hotfix/*`: correções urgentes em produção
+- `release/*`: preparação de versões
 
 Todo commit deve seguir Conventional Commits.
