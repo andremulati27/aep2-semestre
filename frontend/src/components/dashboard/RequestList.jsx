@@ -1,4 +1,6 @@
-function RequestList({ requests, title = 'Histórico de Solicitações' }) {
+function RequestList({ requests = [], title = 'Histórico de Solicitações' }) {
+  const safeRequests = Array.isArray(requests) ? requests : [];
+
   return (
     <section className="dashboard-panel requests-panel">
       <div className="dashboard-panel__header">
@@ -15,7 +17,7 @@ function RequestList({ requests, title = 'Histórico de Solicitações' }) {
           <span>Anexos</span>
           <span>Andamento</span>
         </div>
-        {requests.map((request) => (
+        {safeRequests.map((request) => (
           <article className="request-history__row" key={request.id}>
             <div className="request-history__protocol">
               <strong>#{request.id}</strong>
@@ -42,7 +44,7 @@ function RequestList({ requests, title = 'Histórico de Solicitações' }) {
             </div>
           </article>
         ))}
-        {requests.length === 0 && <p className="empty-state">Nenhuma solicitação encontrada para os filtros atuais.</p>}
+        {safeRequests.length === 0 && <p className="empty-state">Nenhuma solicitação encontrada para os filtros atuais.</p>}
       </div>
     </section>
   );

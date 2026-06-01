@@ -1,33 +1,27 @@
 import api from '@/services/api.js';
 import { mapDashboard, mapRequest } from '@/services/requests/requestMappers.js';
+import {
+  getJsonStorageItem,
+  removeStorageItem,
+  setJsonStorageItem,
+} from '@/services/storage/safeStorage.js';
 
 const REQUESTS_DASHBOARD_CACHE_KEY = 'portal.requests.dashboard';
 
 export function getCachedRequestsDashboard() {
-  const rawDashboard = localStorage.getItem(REQUESTS_DASHBOARD_CACHE_KEY);
-
-  if (!rawDashboard) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(rawDashboard);
-  } catch {
-    localStorage.removeItem(REQUESTS_DASHBOARD_CACHE_KEY);
-    return null;
-  }
+  return normalizeDashboard(getJsonStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY));
 }
 
 export async function getRequestsDashboard() {
   const response = await api.get('/requests/dashboard');
-  const dashboard = mapDashboard(response.data.data);
-  localStorage.setItem(REQUESTS_DASHBOARD_CACHE_KEY, JSON.stringify(dashboard));
+  const dashboard = normalizeDashboard(mapDashboard(response.data?.data));
+  setJsonStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY, dashboard);
   return dashboard;
 }
 
 export async function listRequests() {
   const response = await api.get('/requests');
-  return response.data.data.map(mapRequest);
+  return Array.isArray(response.data?.data) ? response.data.data.map(mapRequest) : [];
 }
 
 export async function getRequestDetails(requestId) {
@@ -37,7 +31,7 @@ export async function getRequestDetails(requestId) {
 
 export async function createRequest(payload) {
   const response = await api.post('/requests', payload);
-  localStorage.removeItem(REQUESTS_DASHBOARD_CACHE_KEY);
+  removeStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY);
   return mapRequest(response.data.data);
 }
 
@@ -50,11 +44,19 @@ export async function uploadRequestAttachment(requestId, file) {
       'Content-Type': 'multipart/form-data',
     },
   });
-  localStorage.removeItem(REQUESTS_DASHBOARD_CACHE_KEY);
+  removeStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY);
   return response.data.data;
 }
 
 export async function listRequestAttachments(requestId) {
   const response = await api.get(`/requests/${requestId}/attachments`);
-  return response.data.data;
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+function normalizeDashboard(dashboard) {
+  return {
+    metrics: Array.isArray(dashboard?.metrics) ? dashboard.metrics : [],
+    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : [],
+    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : [],
+  };
 }
