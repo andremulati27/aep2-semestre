@@ -669,3 +669,17 @@ Merge:
 - `01e7f9e` - `fix(runtime): wait for backend readiness during startup`
 - `f2c5a24` - `docs(project): synchronize agents.md with full review`
 - `c6fabd9` - `merge: integrate full system stabilization`
+
+## 30. Atualizacao 2026-06-11
+
+- Branch criada: `feature/full-stabilization-admin-panel`.
+- `Minhas Solicitacoes` estabilizada para nao renderizar icones/componentes recuperados do cache.
+- Filtros removidos do dashboard de solicitacoes.
+- Status padronizados em `EM_ANDAMENTO`, `PENDENTE`, `CONCLUIDO` e `CANCELADO`.
+- Endpoints administrativos criados em `/api/admin/requests`.
+- Painel `/painel-admin` criado com metricas, graficos, tabela e edicao de status/andamento.
+- Configuracoes passaram a usar rascunho local, botao de aplicar e modal de alteracoes nao salvas.
+- Sidebar permanece escura no modo escuro.
+- Perfil removeu o switch de notificacao e permite atualizacao segura de email.
+- Sons do sistema adicionados para acoes principais quando habilitados.
+- Validacoes executadas: `mvnw.cmd test`, `npm run lint` e `npm run build`.

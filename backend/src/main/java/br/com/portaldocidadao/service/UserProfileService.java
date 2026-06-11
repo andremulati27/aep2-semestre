@@ -34,9 +34,19 @@ public class UserProfileService {
     @Transactional
     public UserProfileResponse updateProfile(Long userId, UserProfileUpdateRequest request) {
         UserEntity user = findUser(userId);
+        String nextEmail = normalizeEmail(request.email());
+
+        if (user.isTemporary()) {
+            throw new BusinessException("Visitantes nao podem alterar perfil");
+        }
+
+        if (!user.getEmail().equalsIgnoreCase(nextEmail) && userRepository.existsByEmailAndIdNot(nextEmail, user.getId())) {
+            throw new BusinessException("Email ja cadastrado para outro usuario");
+        }
+
         user.setFullName(request.fullName().trim());
+        user.setEmail(nextEmail);
         user.setPhone(onlyDigits(request.phone()));
-        user.setNotificationsEnabled(request.notificationsEnabled());
         return toProfile(userRepository.save(user));
     }
 
@@ -77,6 +87,10 @@ public class UserProfileService {
 
     private String onlyDigits(String value) {
         return value == null ? "" : value.replaceAll("\\D", "");
+    }
+
+    private String normalizeEmail(String value) {
+        return value == null ? "" : value.trim().toLowerCase();
     }
 
     private void validateImage(MultipartFile file) {

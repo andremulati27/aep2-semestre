@@ -4,17 +4,20 @@ import {
   LogOut,
   ListChecks,
   Settings,
+  ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PortalLogo from '@/components/branding/PortalLogo.jsx';
 import { clearAuth } from '@/services/auth/authStorage.js';
 import { logoutSession } from '@/services/auth/authService.js';
+import { confirmNavigation } from '@/services/navigation/navigationGuard.js';
 
 const mainItems = [
-  { icon: ListChecks, label: 'Minhas Solicitações', path: '/minhas-solicitacoes' },
-  { icon: FilePlus2, label: 'Criar Solicitação', path: '/criar-solicitacao' },
-  { icon: Settings, label: 'Configurações', path: '/configuracoes' },
+  { icon: ListChecks, label: 'Minhas Solicitacoes', path: '/minhas-solicitacoes' },
+  { icon: FilePlus2, label: 'Criar Solicitacao', path: '/criar-solicitacao' },
+  { icon: ShieldCheck, label: 'Painel Admin', path: '/painel-admin' },
+  { icon: Settings, label: 'Configuracoes', path: '/configuracoes' },
   { icon: UserRound, label: 'Perfil', path: '/perfil' },
 ];
 
@@ -27,7 +30,7 @@ function Sidebar({ user }) {
       await logoutSession();
     } finally {
       clearAuth();
-      navigate('/login', { replace: true, state: { message: 'Sessão encerrada.' } });
+      navigate('/login', { replace: true, state: { message: 'Sessao encerrada.' } });
     }
   };
 
@@ -36,7 +39,16 @@ function Sidebar({ user }) {
     const isActive = location.pathname === item.path;
 
     return (
-      <Link className={`sidebar-link ${isActive ? 'is-active' : ''}`} key={item.label} to={item.path}>
+      <Link
+        className={`sidebar-link ${isActive ? 'is-active' : ''}`}
+        key={item.label}
+        onClick={(event) => {
+          if (!confirmNavigation(item.path)) {
+            event.preventDefault();
+          }
+        }}
+        to={item.path}
+      >
         <Icon aria-hidden="true" size={17} strokeWidth={1.9} />
         <span>{item.label}</span>
       </Link>
@@ -60,7 +72,7 @@ function Sidebar({ user }) {
         </div>
         <div>
           <strong>{user?.fullName ?? 'Visitante'}</strong>
-          <span>{user?.temporary ? 'Visitante' : 'Cidadão'}</span>
+          <span>{user?.temporary ? 'Visitante' : 'Cidadao'}</span>
         </div>
         <button className="sidebar-logout" onClick={handleLogout} title="Sair" type="button">
           <LogOut aria-hidden="true" size={15} />

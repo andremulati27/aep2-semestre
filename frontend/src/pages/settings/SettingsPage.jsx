@@ -1,61 +1,110 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
-import { useState } from 'react';
 import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
 import { normalizePreferences } from '@/services/preferences/preferencesService.js';
+import { setNavigationGuard } from '@/services/navigation/navigationGuard.js';
+import { playSystemSound } from '@/services/system/systemSound.js';
 
 const preferenceGroups = [
   {
-    title: 'Preferências',
+    title: 'Preferencias',
     items: [
-      ['notifications', 'Receber notificações', 'Alertas dentro do portal para mudanças de status.'],
+      ['notifications', 'Receber notificacoes', 'Alertas dentro do portal para mudancas de status.'],
       ['darkMode', 'Modo escuro', 'Aplica o tema escuro em toda a interface.'],
-      ['keepLogged', 'Manter logado', 'Preserva a sessão local ao reabrir o navegador.'],
+      ['keepLogged', 'Manter logado', 'Preserva a sessao local ao reabrir o navegador.'],
     ],
   },
   {
-    title: 'Experiência',
+    title: 'Experiencia',
     items: [
-      ['soundsEnabled', 'Sons do sistema', 'Prepara alertas sonoros para eventos futuros.'],
-      ['emailNotifications', 'Notificações por email', 'Permite comunicações por email quando disponível.'],
-      ['compactMode', 'Compactar dashboard', 'Reduz espaçamentos do painel principal.'],
-      ['showRecentHistory', 'Exibir histórico recente', 'Mantém o histórico em destaque em Minhas Solicitações.'],
-      ['autoRefresh', 'Auto atualizar solicitações', 'Atualiza o painel periodicamente.'],
+      ['soundsEnabled', 'Sons do sistema', 'Ativa retornos sonoros para acoes importantes.'],
+      ['emailNotifications', 'Notificacoes por email', 'Permite comunicacoes por email quando disponivel.'],
+      ['compactMode', 'Compactar dashboard', 'Reduz espacamentos do painel principal.'],
+      ['showRecentHistory', 'Exibir historico recente', 'Mantem o historico em destaque em Minhas Solicitacoes.'],
+      ['autoRefresh', 'Auto atualizar solicitacoes', 'Atualiza o painel periodicamente.'],
     ],
   },
 ];
 
 function SettingsPage() {
+  const navigate = useNavigate();
   const { isPreferencesLoading, preferences, savePreferences } = usePreferences();
-  const safePreferences = normalizePreferences(preferences);
+  const safePreferences = useMemo(() => normalizePreferences(preferences), [preferences]);
   const { showToast } = useToast();
-  const [savingKey, setSavingKey] = useState('');
+  const [draftPreferences, setDraftPreferences] = useState(safePreferences);
+  const [isSaving, setIsSaving] = useState(false);
+  const [pendingPath, setPendingPath] = useState('');
 
-  const handleToggle = async (key) => {
-    const nextValue = !safePreferences[key];
-    setSavingKey(key);
+  useEffect(() => {
+    setDraftPreferences(safePreferences);
+  }, [safePreferences]);
+
+  const changedFields = useMemo(
+    () => Object.keys(draftPreferences).filter((key) => draftPreferences[key] !== safePreferences[key]),
+    [draftPreferences, safePreferences],
+  );
+  const hasChanges = changedFields.length > 0;
+
+  useEffect(() => {
+    setNavigationGuard((path) => {
+      if (!hasChanges) {
+        return true;
+      }
+
+      setPendingPath(path);
+      return false;
+    });
+
+    return () => setNavigationGuard(null);
+  }, [hasChanges]);
+
+  const handleToggle = (key) => {
+    setDraftPreferences((currentPreferences) => ({
+      ...currentPreferences,
+      [key]: !currentPreferences[key],
+    }));
+  };
+
+  const handleApply = async () => {
+    if (!hasChanges) {
+      return;
+    }
+
+    const patch = changedFields.reduce((payload, key) => ({ ...payload, [key]: draftPreferences[key] }), {});
+    setIsSaving(true);
 
     try {
-      await savePreferences({ [key]: nextValue });
-      showToast('Preferência atualizada.');
+      await savePreferences(patch);
+      playSystemSound(draftPreferences, 'success');
+      showToast('Configuracoes aplicadas.');
     } catch {
-      showToast('Não foi possível salvar a preferência.', 'error');
+      playSystemSound(draftPreferences, 'error');
+      showToast('Nao foi possivel salvar as configuracoes.', 'error');
     } finally {
-      setSavingKey('');
+      setIsSaving(false);
     }
+  };
+
+  const discardAndNavigate = () => {
+    setDraftPreferences(safePreferences);
+    setPendingPath('');
+    setNavigationGuard(null);
+    navigate(pendingPath);
   };
 
   return (
     <DashboardLayout>
       <section className="dashboard-topbar">
         <div>
-          <span className="dashboard-kicker">Preferências</span>
-          <h1>Configurações</h1>
-          <p>Ajustes persistidos para sua experiência no portal.</p>
+          <span className="dashboard-kicker">Preferencias</span>
+          <h1>Configuracoes</h1>
+          <p>Ajustes persistidos para sua experiencia no portal.</p>
         </div>
       </section>
 
-      <section className="dashboard-panel form-panel">
+      <section className="dashboard-panel form-panel settings-panel">
         <div className="settings-board">
           {preferenceGroups.map((group) => (
             <div className="settings-group" key={group.title}>
@@ -67,21 +116,45 @@ function SettingsPage() {
                     <span>{description}</span>
                   </div>
                   <button
-                    aria-label={`${safePreferences[key] ? 'Desativar' : 'Ativar'} ${label}`}
-                    aria-pressed={Boolean(safePreferences[key])}
-                    className={`switch-control ${safePreferences[key] ? 'is-on' : ''}`}
-                    disabled={isPreferencesLoading || Boolean(savingKey)}
+                    aria-label={`${draftPreferences[key] ? 'Desativar' : 'Ativar'} ${label}`}
+                    aria-pressed={Boolean(draftPreferences[key])}
+                    className={`switch-control ${draftPreferences[key] ? 'is-on' : ''}`}
+                    disabled={isPreferencesLoading || isSaving}
                     onClick={() => handleToggle(key)}
                     type="button"
                   >
-                    <span className={savingKey === key ? 'is-saving' : ''} />
+                    <span />
                   </button>
                 </div>
               ))}
             </div>
           ))}
         </div>
+
+        <footer className="settings-footer">
+          <span>{hasChanges ? `${changedFields.length} alteracao(oes) pendente(s)` : 'Nenhuma alteracao pendente'}</span>
+          <button className="btn btn-dark" disabled={!hasChanges || isSaving} onClick={handleApply} type="button">
+            {isSaving ? 'Aplicando...' : 'Aplicar configuracoes'}
+          </button>
+        </footer>
       </section>
+
+      {pendingPath && (
+        <div className="portal-modal-backdrop" role="presentation">
+          <div className="portal-modal">
+            <h2>Alteracoes nao salvas</h2>
+            <p>Voce tem configuracoes pendentes. Salve antes de sair ou descarte as mudancas.</p>
+            <div className="modal-actions">
+              <button className="btn btn-light" onClick={() => setPendingPath('')} type="button">
+                Continuar editando
+              </button>
+              <button className="btn btn-dark" onClick={discardAndNavigate} type="button">
+                Sair sem salvar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

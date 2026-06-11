@@ -1,5 +1,5 @@
 import api from '@/services/api.js';
-import { mapDashboard, mapRequest } from '@/services/requests/requestMappers.js';
+import { createEmptyDashboard, mapDashboard, mapRequest } from '@/services/requests/requestMappers.js';
 import {
   getJsonStorageItem,
   removeStorageItem,
@@ -9,7 +9,7 @@ import {
 const REQUESTS_DASHBOARD_CACHE_KEY = 'portal.requests.dashboard';
 
 export function getCachedRequestsDashboard() {
-  return normalizeDashboard(getJsonStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY));
+  return normalizeDashboard(mapDashboard(getJsonStorageItem(localStorage, REQUESTS_DASHBOARD_CACHE_KEY)));
 }
 
 export async function getRequestsDashboard() {
@@ -54,9 +54,11 @@ export async function listRequestAttachments(requestId) {
 }
 
 function normalizeDashboard(dashboard) {
+  const fallback = createEmptyDashboard();
+
   return {
-    metrics: Array.isArray(dashboard?.metrics) ? dashboard.metrics : [],
-    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : [],
-    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : [],
+    metrics: Array.isArray(dashboard?.metrics) && dashboard.metrics.length > 0 ? dashboard.metrics : fallback.metrics,
+    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : fallback.statusChart,
+    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : fallback.requests,
   };
 }

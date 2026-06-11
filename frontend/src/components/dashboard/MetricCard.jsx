@@ -1,7 +1,15 @@
-import { Inbox } from 'lucide-react';
+import { Activity, CircleCheck, Clock3, Inbox, XCircle } from 'lucide-react';
 
-function MetricCard({ icon: Icon, id, label, trend, value }) {
-  const SafeIcon = Icon ?? Inbox;
+const metricIcons = {
+  total: Inbox,
+  inProgress: Activity,
+  pending: Clock3,
+  completed: CircleCheck,
+  canceled: XCircle,
+};
+
+function MetricCard({ id, label, trend, value }) {
+  const SafeIcon = metricIcons[id] ?? Inbox;
 
   return (
     <article className="metric-card">
@@ -13,7 +21,7 @@ function MetricCard({ icon: Icon, id, label, trend, value }) {
       </div>
       <div className="metric-card__content">
         <strong>{value ?? 0}</strong>
-        <p>{label ?? 'Métrica'}</p>
+        <p>{label ?? 'Metrica'}</p>
       </div>
     </article>
   );

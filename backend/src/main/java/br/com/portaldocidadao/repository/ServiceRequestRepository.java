@@ -10,5 +10,7 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequestEn
 
     List<ServiceRequestEntity> findByUserOrderByCreatedAtDesc(UserEntity user);
 
+    List<ServiceRequestEntity> findAllByOrderByCreatedAtDesc();
+
     long countByUser(UserEntity user);
 }

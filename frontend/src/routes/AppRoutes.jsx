@@ -10,6 +10,7 @@ const CreateRequestPage = lazy(() => import('@/pages/requests/CreateRequestPage.
 const MyRequestsPage = lazy(() => import('@/pages/requests/MyRequestsPage.jsx'));
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage.jsx'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage.jsx'));
+const AdminPanelPage = lazy(() => import('@/pages/admin/AdminPanelPage.jsx'));
 
 function AppRoutes() {
   return (
@@ -41,6 +42,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/painel-admin"
+          element={
+            <ProtectedRoute>
+              <AdminPanelPage />
             </ProtectedRoute>
           }
         />

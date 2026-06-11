@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { createRequest, uploadRequestAttachment } from '@/services/requests/requestsService.js';
+import { playSystemSound } from '@/services/system/systemSound.js';
 
 const initialForm = {
   title: '',
   description: '',
   category: 'Infraestrutura',
   location: '',
-  occurrenceType: 'Iluminação pública',
+  occurrenceType: 'Iluminacao publica',
   observations: '',
 };
 
 function CreateRequestPage() {
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
   const { showToast } = useToast();
   const [form, setForm] = useState(initialForm);
   const [attachments, setAttachments] = useState([]);
@@ -50,10 +53,14 @@ function CreateRequestPage() {
     try {
       const request = await createRequest(form);
       await Promise.all(attachments.map((file) => uploadRequestAttachment(request.id, file)));
-      showToast('Solicitação criada com sucesso.');
-      navigate('/minhas-solicitacoes', { state: { message: 'Solicitação criada com sucesso.' } });
+      playSystemSound(preferences, 'success');
+      showToast('Solicitacao criada com sucesso.');
+      navigate('/minhas-solicitacoes', { state: { message: 'Solicitacao criada com sucesso.' } });
     } catch (requestError) {
-      setError(requestError.response?.data?.message ?? 'Não foi possível criar a solicitação.');
+      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel criar a solicitacao.';
+      playSystemSound(preferences, 'error');
+      setError(errorMessage);
+      showToast(errorMessage, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -63,9 +70,9 @@ function CreateRequestPage() {
     <DashboardLayout>
       <section className="dashboard-topbar">
         <div>
-          <span className="dashboard-kicker">Novo protocolo</span>
-          <h1>Criar Solicitação</h1>
-          <p>Registre uma demanda para acompanhamento pelo Portal do Cidadão.</p>
+          <span className="dashboard-kicker">Nova solicitacao</span>
+          <h1>Criar Solicitacao</h1>
+          <p>Registre uma demanda para acompanhamento pelo Portal do Cidadao.</p>
         </div>
       </section>
 
@@ -73,7 +80,7 @@ function CreateRequestPage() {
         {error && <div className="alert alert-danger">{error}</div>}
         <form className="request-form" onSubmit={handleSubmit}>
           <label>
-            Título
+            Titulo
             <input
               required
               type="text"
@@ -82,7 +89,7 @@ function CreateRequestPage() {
             />
           </label>
           <label>
-            Descrição detalhada
+            Descricao detalhada
             <textarea
               required
               rows="5"
@@ -97,37 +104,37 @@ function CreateRequestPage() {
                 <option>Infraestrutura</option>
                 <option>Meio ambiente</option>
                 <option>Atendimento</option>
-                <option>Saúde</option>
+                <option>Saude</option>
                 <option>Transporte</option>
                 <option>Limpeza urbana</option>
               </select>
             </label>
             <label>
-              Tipo da ocorrência
+              Tipo da ocorrencia
               <select
                 value={form.occurrenceType}
                 onChange={(event) => setForm({ ...form, occurrenceType: event.target.value })}
               >
-                <option>Iluminação pública</option>
+                <option>Iluminacao publica</option>
                 <option>Vazamento</option>
                 <option>Limpeza</option>
-                <option>Manutenção urbana</option>
-                <option>Atendimento ao cidadão</option>
+                <option>Manutencao urbana</option>
+                <option>Atendimento ao cidadao</option>
               </select>
             </label>
           </div>
           <label>
-            Localização
+            Localizacao
             <input
               required
               type="text"
               value={form.location}
               onChange={(event) => setForm({ ...form, location: event.target.value })}
-              placeholder="Rua, bairro ou ponto de referência"
+              placeholder="Rua, bairro ou ponto de referencia"
             />
           </label>
           <label>
-            Observações adicionais
+            Observacoes adicionais
             <textarea
               rows="3"
               value={form.observations}
@@ -145,14 +152,9 @@ function CreateRequestPage() {
             <ImagePlus aria-hidden="true" size={22} />
             <div>
               <strong>Anexos de imagem</strong>
-              <span>Arraste imagens ou selecione arquivos para evidências.</span>
+              <span>Arraste imagens ou selecione arquivos para evidencias.</span>
             </div>
-            <input
-              accept="image/*"
-              multiple
-              onChange={(event) => handleFiles(event.target.files)}
-              type="file"
-            />
+            <input accept="image/*" multiple onChange={(event) => handleFiles(event.target.files)} type="file" />
           </div>
           {attachments.length > 0 && (
             <div className="upload-preview-grid">
@@ -167,9 +169,9 @@ function CreateRequestPage() {
               ))}
             </div>
           )}
-          <p className="form-helper">A prioridade será classificada automaticamente conforme categoria e criticidade.</p>
+          <p className="form-helper">A prioridade sera classificada automaticamente conforme categoria e criticidade.</p>
           <button className="btn btn-dark" disabled={isSaving} type="submit">
-            {isSaving ? 'Salvando...' : 'Criar solicitação'}
+            {isSaving ? 'Salvando...' : 'Criar solicitacao'}
           </button>
         </form>
       </section>
