@@ -1,42 +1,51 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Star } from 'lucide-react';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
+import { useToast } from '@/contexts/ToastContext.jsx';
 import { saveRating } from '@/services/ratings/ratingService.js';
+import { playSystemSound } from '@/services/system/systemSound.js';
 
-function RatingCard({ requests = [] }) {
+function RatingCard({ onRated = () => undefined, requests = [] }) {
   const safeRequests = useMemo(() => (Array.isArray(requests) ? requests : []), [requests]);
-  const [requestId, setRequestId] = useState(safeRequests[0]?.id ?? '');
+  const { preferences } = usePreferences();
+  const { showToast } = useToast();
+  const [requestId, setRequestId] = useState('');
   const [score, setScore] = useState(0);
-  const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!requestId && safeRequests[0]?.id) {
-      setRequestId(safeRequests[0].id);
+    if (!safeRequests.some((request) => String(request.id) === String(requestId))) {
+      setRequestId(safeRequests[0]?.id ? String(safeRequests[0].id) : '');
     }
   }, [requestId, safeRequests]);
 
   const handleSave = async () => {
     if (!requestId || score === 0) {
-      setMessage('Selecione uma solicitação e uma nota.');
+      playSystemSound(preferences, 'error');
+      showToast('Selecione uma solicitacao e uma nota.', 'error');
       return;
     }
 
     try {
       await saveRating({ requestId: Number(requestId), score });
-      setMessage('Avaliação salva com sucesso.');
+      playSystemSound(preferences, 'success');
+      showToast('Avaliacao salva com sucesso.');
+      onRated(Number(requestId));
+      setScore(0);
     } catch {
-      setMessage('Não foi possível salvar a avaliação agora.');
+      playSystemSound(preferences, 'error');
+      showToast('Nao foi possivel salvar a avaliacao agora.', 'error');
     }
   };
 
   return (
     <section className="dashboard-panel rating-panel">
       <div className="dashboard-panel__header">
-        <h2>Avaliação de Atendimento</h2>
+        <h2>Avaliacao de Atendimento</h2>
         <span>1 a 5 estrelas</span>
       </div>
 
       <label className="rating-panel__field">
-        Solicitação
+        Solicitacao
         <select value={requestId} onChange={(event) => setRequestId(event.target.value)}>
           <option value="">Selecione</option>
           {safeRequests.map((request) => (
@@ -62,9 +71,8 @@ function RatingCard({ requests = [] }) {
       </div>
 
       <button className="btn btn-dark w-100" disabled={safeRequests.length === 0} onClick={handleSave} type="button">
-        Salvar avaliação
+        Salvar avaliacao
       </button>
-      {message && <p className="rating-panel__message">{message}</p>}
     </section>
   );
 }

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
+import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { getStoredAuth, updateStoredAuth } from '@/services/auth/authStorage.js';
 import { getProfile, updateProfile, uploadAvatar } from '@/services/profile/profileService.js';
+import { playSystemSound } from '@/services/system/systemSound.js';
 
 function ProfilePage() {
   const auth = getStoredAuth();
+  const { preferences } = usePreferences();
   const { showToast } = useToast();
   const [profile, setProfile] = useState({
     fullName: auth?.fullName ?? '',
@@ -14,7 +17,6 @@ function ProfilePage() {
     email: auth?.email ?? '',
     avatarPath: '',
     temporary: Boolean(auth?.temporary),
-    notificationsEnabled: false,
   });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -24,7 +26,7 @@ function ProfilePage() {
   useEffect(() => {
     getProfile()
       .then(setProfile)
-      .catch(() => setError('Não foi possível carregar o perfil agora.'));
+      .catch(() => setError('Nao foi possivel carregar o perfil agora.'));
   }, []);
 
   useEffect(
@@ -39,19 +41,22 @@ function ProfilePage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setMessage('');
 
     try {
       const updatedProfile = await updateProfile({
         fullName: profile.fullName,
+        email: profile.email,
         phone: profile.phone,
-        notificationsEnabled: profile.notificationsEnabled,
       });
       setProfile(updatedProfile);
       updateStoredAuth({ fullName: updatedProfile.fullName, email: updatedProfile.email });
+      playSystemSound(preferences, 'success');
       setMessage('Perfil atualizado com sucesso.');
       showToast('Perfil atualizado com sucesso.');
     } catch (requestError) {
-      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível salvar o perfil agora.';
+      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel salvar o perfil agora.';
+      playSystemSound(preferences, 'error');
       setError(errorMessage);
       showToast(errorMessage, 'error');
     }
@@ -69,9 +74,11 @@ function ProfilePage() {
     try {
       const updatedProfile = await uploadAvatar(file);
       setProfile(updatedProfile);
+      playSystemSound(preferences, 'success');
       showToast('Foto de perfil atualizada.');
     } catch (requestError) {
-      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível atualizar a foto.';
+      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel atualizar a foto.';
+      playSystemSound(preferences, 'error');
       setError(errorMessage);
       showToast(errorMessage, 'error');
     }
@@ -96,15 +103,13 @@ function ProfilePage() {
               <span>UV</span>
             ) : avatarPreview ? (
               <img alt="Foto de perfil" src={avatarPreview} />
-            ) : profile.avatarPath ? (
-              <span>{profile.fullName?.slice(0, 2).toUpperCase()}</span>
             ) : (
               <span>{profile.fullName?.slice(0, 2).toUpperCase() || 'PC'}</span>
             )}
           </div>
           <div>
-            <strong>{isVisitor ? 'Usuário Visitante' : profile.fullName}</strong>
-            <span>{isVisitor ? 'Edição de perfil indisponível para acesso anônimo.' : profile.email}</span>
+            <strong>{isVisitor ? 'Usuario Visitante' : profile.fullName}</strong>
+            <span>{isVisitor ? 'Edicao de perfil indisponivel para acesso anonimo.' : profile.email}</span>
           </div>
           {!isVisitor && (
             <label className="avatar-upload-button">
@@ -127,7 +132,13 @@ function ProfilePage() {
           </label>
           <label>
             Email
-            <input disabled type="email" value={profile.email ?? ''} />
+            <input
+              disabled={isVisitor}
+              required
+              type="email"
+              value={profile.email ?? ''}
+              onChange={(event) => setProfile({ ...profile, email: event.target.value })}
+            />
           </label>
           <label>
             Telefone
@@ -138,16 +149,6 @@ function ProfilePage() {
               value={profile.phone ?? ''}
               onChange={(event) => setProfile({ ...profile, phone: event.target.value })}
             />
-          </label>
-          <label className="form-check form-switch settings-switch">
-            <input
-              checked={Boolean(profile.notificationsEnabled)}
-              className="form-check-input"
-              disabled={isVisitor}
-              onChange={(event) => setProfile({ ...profile, notificationsEnabled: event.target.checked })}
-              type="checkbox"
-            />
-            <span>Receber notificações</span>
           </label>
           <button className="btn btn-dark" disabled={isVisitor} type="submit">
             Salvar perfil

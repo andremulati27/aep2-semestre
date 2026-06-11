@@ -1,5 +1,8 @@
 package br.com.portaldocidadao.service;
 
+import br.com.portaldocidadao.dto.admin.AdminProgressUpdateRequest;
+import br.com.portaldocidadao.dto.admin.AdminRequestResponse;
+import br.com.portaldocidadao.dto.admin.AdminStatusUpdateRequest;
 import br.com.portaldocidadao.dto.request.RequestAttachmentResponse;
 import br.com.portaldocidadao.dto.request.ServiceRequestCreateRequest;
 import br.com.portaldocidadao.dto.request.ServiceRequestDashboardResponse;
@@ -53,16 +56,16 @@ public class ServiceRequestService {
                 .toList();
 
         long total = requests.size();
+        long inProgress = countByStatus(requests, RequestStatus.EM_ANDAMENTO);
         long pending = countByStatus(requests, RequestStatus.PENDENTE);
         long completed = countByStatus(requests, RequestStatus.CONCLUIDO);
-        long review = countByStatus(requests, RequestStatus.EM_ANALISE);
 
         return new ServiceRequestDashboardResponse(
                 List.of(
-                        new ServiceRequestMetricResponse("total", "Total", total + " protocolos", total),
-                        new ServiceRequestMetricResponse("pending", "Pendentes", pending + " aguardando", pending),
-                        new ServiceRequestMetricResponse("completed", "Concluídas", completed + " finalizadas", completed),
-                        new ServiceRequestMetricResponse("review", "Em análise", review + " em triagem", review)
+                        new ServiceRequestMetricResponse("total", "Total de Solicitacoes", total + " solicitacoes", total),
+                        new ServiceRequestMetricResponse("inProgress", "Solicitacoes em Andamento", inProgress + " em andamento", inProgress),
+                        new ServiceRequestMetricResponse("pending", "Solicitacoes Pendentes", pending + " pendentes", pending),
+                        new ServiceRequestMetricResponse("completed", "Solicitacoes Concluidas", completed + " concluidas", completed)
                 ),
                 buildTrend(requests),
                 requests
@@ -84,6 +87,19 @@ public class ServiceRequestService {
         return toSummary(findOwnedRequest(user, requestId));
     }
 
+    @Transactional(readOnly = true)
+    public List<AdminRequestResponse> listAdminRequests() {
+        return serviceRequestRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(this::toAdminResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AdminRequestResponse getAdminRequest(Long requestId) {
+        return toAdminResponse(findRequest(requestId));
+    }
+
     @Transactional
     public ServiceRequestSummaryResponse create(Long userId, ServiceRequestCreateRequest request) {
         UserEntity user = findUser(userId);
@@ -95,15 +111,15 @@ public class ServiceRequestService {
                 .location(request.location().trim())
                 .occurrenceType(request.occurrenceType().trim())
                 .observations(normalizeOptional(request.observations()))
-                .status(RequestStatus.PENDENTE)
-                .assignedTo("Triagem municipal")
+                .status(RequestStatus.EM_ANDAMENTO)
+                .assignedTo("Solicitacao em analise pela equipe municipal")
                 .priority(requestPriorityService.classify(
                         request.category(),
                         request.title(),
                         request.description(),
                         request.occurrenceType()
                 ))
-                .progress(20)
+                .progress(progressForStatus(RequestStatus.EM_ANDAMENTO))
                 .createdAt(LocalDateTime.now())
                 .build();
 
@@ -137,7 +153,7 @@ public class ServiceRequestService {
 
             return toAttachmentResponse(requestAttachmentRepository.save(attachment));
         } catch (IOException exception) {
-            throw new BusinessException("Não foi possível salvar o anexo");
+            throw new BusinessException("Nao foi possivel salvar o anexo");
         }
     }
 
@@ -158,26 +174,49 @@ public class ServiceRequestService {
         ServiceRequestEntity entity = findOwnedRequest(user, requestId);
 
         entity.setStatus(request.status());
-        entity.setAssignedTo(resolveAssignedTo(request.assignedTo()));
+        entity.setAssignedTo(resolveProgressText(request.assignedTo()));
         entity.setProgress(progressForStatus(request.status()));
         entity.setUpdatedAt(LocalDateTime.now());
 
         return toSummary(serviceRequestRepository.save(entity));
     }
 
+    @Transactional
+    public AdminRequestResponse updateAdminStatus(Long requestId, AdminStatusUpdateRequest request) {
+        ServiceRequestEntity entity = findRequest(requestId);
+        entity.setStatus(request.status());
+        entity.setProgress(progressForStatus(request.status()));
+        entity.setAssignedTo(resolveProgressText(request.progress()));
+        entity.setUpdatedAt(LocalDateTime.now());
+        return toAdminResponse(serviceRequestRepository.save(entity));
+    }
+
+    @Transactional
+    public AdminRequestResponse updateAdminProgress(Long requestId, AdminProgressUpdateRequest request) {
+        ServiceRequestEntity entity = findRequest(requestId);
+        entity.setAssignedTo(resolveProgressText(request.progress()));
+        entity.setUpdatedAt(LocalDateTime.now());
+        return toAdminResponse(serviceRequestRepository.save(entity));
+    }
+
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuário autenticado é obrigatório");
+            throw new BusinessException("Usuario autenticado e obrigatorio");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+    }
+
+    private ServiceRequestEntity findRequest(Long requestId) {
+        return serviceRequestRepository.findById(requestId)
+                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada"));
     }
 
     private ServiceRequestEntity findOwnedRequest(UserEntity user, Long requestId) {
         return serviceRequestRepository.findById(requestId)
                 .filter(serviceRequest -> serviceRequest.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitação não encontrada"));
+                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada"));
     }
 
     private long countByStatus(List<ServiceRequestSummaryResponse> requests, RequestStatus status) {
@@ -194,7 +233,7 @@ public class ServiceRequestService {
                 .map(day -> new ServiceRequestTrendResponse(
                         CHART_DATE_FORMAT.format(day),
                         countByDayAndStatus(requests, day, RequestStatus.PENDENTE),
-                        countByDayAndStatus(requests, day, RequestStatus.EM_ANALISE),
+                        countByDayAndStatus(requests, day, RequestStatus.EM_ANDAMENTO),
                         countByDayAndStatus(requests, day, RequestStatus.CONCLUIDO)
                 ))
                 .toList();
@@ -209,14 +248,15 @@ public class ServiceRequestService {
 
     private int progressForStatus(RequestStatus status) {
         return switch (status) {
+            case EM_ANDAMENTO -> 65;
             case PENDENTE -> 20;
-            case EM_ANALISE -> 65;
             case CONCLUIDO -> 100;
+            case CANCELADO -> 0;
         };
     }
 
-    private String resolveAssignedTo(String assignedTo) {
-        return assignedTo == null || assignedTo.isBlank() ? "Atendimento municipal" : assignedTo.trim();
+    private String resolveProgressText(String progress) {
+        return progress == null || progress.isBlank() ? "Atendimento municipal" : progress.trim();
     }
 
     private String normalizeOptional(String value) {
@@ -225,16 +265,16 @@ public class ServiceRequestService {
 
     private void validateImage(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new BusinessException("Imagem é obrigatória");
+            throw new BusinessException("Imagem e obrigatoria");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new BusinessException("Apenas imagens são permitidas");
+            throw new BusinessException("Apenas imagens sao permitidas");
         }
 
         if (file.getSize() > 5 * 1024 * 1024) {
-            throw new BusinessException("Imagem deve ter no máximo 5MB");
+            throw new BusinessException("Imagem deve ter no maximo 5MB");
         }
     }
 
@@ -252,6 +292,28 @@ public class ServiceRequestService {
                 entity.getLocation(),
                 entity.getOccurrenceType(),
                 entity.getObservations(),
+                entity.getStatus(),
+                entity.getAssignedTo(),
+                entity.getPriority(),
+                requestAttachmentRepository.countByRequest(entity),
+                entity.getProgress(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt()
+        );
+    }
+
+    private AdminRequestResponse toAdminResponse(ServiceRequestEntity entity) {
+        UserEntity user = entity.getUser();
+
+        return new AdminRequestResponse(
+                entity.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getCategory(),
+                entity.getLocation(),
+                entity.getOccurrenceType(),
                 entity.getStatus(),
                 entity.getAssignedTo(),
                 entity.getPriority(),

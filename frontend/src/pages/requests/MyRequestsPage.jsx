@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import RequestsStatusLineChart from '@/charts/RequestsStatusLineChart.jsx';
 import DashboardHeader from '@/components/dashboard/DashboardHeader.jsx';
 import MetricCard from '@/components/dashboard/MetricCard.jsx';
@@ -8,27 +8,24 @@ import { usePreferences } from '@/contexts/PreferencesContext.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import { getStoredAuth } from '@/services/auth/authStorage.js';
 import { getCachedRequestsDashboard, getRequestsDashboard } from '@/services/requests/requestsService.js';
+import { createEmptyDashboard } from '@/services/requests/requestMappers.js';
 import { defaultPreferences, normalizePreferences } from '@/services/preferences/preferencesService.js';
 
-const defaultDashboard = {
-  metrics: [],
-  statusChart: [],
-  requests: [],
-};
-
 function normalizeDashboard(dashboard) {
+  const fallback = createEmptyDashboard();
+
   return {
-    metrics: Array.isArray(dashboard?.metrics) ? dashboard.metrics : [],
-    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : [],
-    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : [],
+    metrics: Array.isArray(dashboard?.metrics) && dashboard.metrics.length > 0 ? dashboard.metrics : fallback.metrics,
+    statusChart: Array.isArray(dashboard?.statusChart) ? dashboard.statusChart : fallback.statusChart,
+    requests: Array.isArray(dashboard?.requests) ? dashboard.requests : fallback.requests,
   };
 }
 
 function MyRequestsPage() {
-  const [dashboard, setDashboard] = useState(() => normalizeDashboard(getCachedRequestsDashboard() ?? defaultDashboard));
-  const [filters, setFilters] = useState({ category: 'all', priority: 'all', status: 'all' });
-  const [isLoading, setIsLoading] = useState(() => !getCachedRequestsDashboard());
+  const [dashboard, setDashboard] = useState(() => normalizeDashboard(getCachedRequestsDashboard()));
+  const [isLoading, setIsLoading] = useState(() => getCachedRequestsDashboard().requests.length === 0);
   const [error, setError] = useState('');
+  const [ratedRequestIds, setRatedRequestIds] = useState([]);
   const { preferences } = usePreferences();
   const safePreferences = normalizePreferences(preferences ?? defaultPreferences);
   const auth = getStoredAuth();
@@ -45,7 +42,7 @@ function MyRequestsPage() {
       })
       .catch(() => {
         if (isMounted) {
-          setError('Não foi possível carregar os dados atualizados agora.');
+          setError('Nao foi possivel carregar os dados atualizados agora.');
         }
       })
       .finally(() => {
@@ -76,39 +73,18 @@ function MyRequestsPage() {
   const requests = dashboard.requests;
   const metrics = dashboard.metrics;
   const statusChart = dashboard.statusChart;
-  const categories = useMemo(
-    () => [...new Set(requests.map((request) => request?.category).filter(Boolean))],
-    [requests],
-  );
-
   const visibleRequests = safePreferences?.showRecentHistory ? requests : [];
-  const filteredRequests = visibleRequests.filter((request) => {
-    const statusMatches = filters.status === 'all' || request?.statusKey === filters.status;
-    const priorityMatches = filters.priority === 'all' || request?.priorityKey === filters.priority;
-    const categoryMatches = filters.category === 'all' || request?.category === filters.category;
-
-    return statusMatches && priorityMatches && categoryMatches;
-  });
-
-  const handleFilterChange = (name, value) => {
-    setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
-  };
+  const unratedRequests = requests.filter((request) => !ratedRequestIds.includes(request.id));
 
   return (
     <DashboardLayout>
-      <DashboardHeader
-        categories={categories}
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        user={auth}
-      />
+      <DashboardHeader user={auth} />
 
       {error && <div className="dashboard-alert">{error}</div>}
 
       <section className="metric-grid">
         {metrics.map((metric) => (
           <MetricCard
-            icon={metric.icon}
             id={metric.id}
             key={metric.id}
             label={metric.label}
@@ -119,7 +95,7 @@ function MyRequestsPage() {
       </section>
 
       {isLoading && requests.length === 0 ? (
-        <section className="dashboard-skeleton" aria-label="Carregando solicitações">
+        <section className="dashboard-skeleton" aria-label="Carregando solicitacoes">
           <span />
           <span />
           <span />
@@ -128,11 +104,14 @@ function MyRequestsPage() {
         <>
           <section className="dashboard-grid">
             <RequestsStatusLineChart data={statusChart} />
-            <RatingCard requests={requests} />
+            <RatingCard
+              requests={unratedRequests}
+              onRated={(requestId) => setRatedRequestIds((currentIds) => [...currentIds, requestId])}
+            />
           </section>
 
           <section className="dashboard-grid dashboard-grid--requests">
-            <RequestList requests={filteredRequests} />
+            <RequestList requests={visibleRequests} />
           </section>
         </>
       )}

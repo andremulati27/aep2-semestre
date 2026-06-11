@@ -24,9 +24,11 @@ public class SecurityConfig {
                                 "/api/health",
                                 "/api/auth/**",
                                 "/api/requests/**",
+                                "/api/admin/**",
                                 "/api/ratings/**",
                                 "/api/preferences/**",
                                 "/api/profile",
+                                "/api/profile/**",
                                 "/h2-console/**"
                         ).permitAll()
                         .anyRequest().authenticated()
