@@ -3,6 +3,7 @@ package br.com.portaldocidadao.service;
 import br.com.portaldocidadao.dto.rating.RatingRequest;
 import br.com.portaldocidadao.dto.rating.RatingResponse;
 import br.com.portaldocidadao.entity.RatingEntity;
+import br.com.portaldocidadao.entity.RequestStatus;
 import br.com.portaldocidadao.entity.ServiceRequestEntity;
 import br.com.portaldocidadao.entity.UserEntity;
 import br.com.portaldocidadao.exception.BusinessException;
@@ -19,6 +20,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class RatingService {
+
+    public static final String COMPLETED_ONLY_MESSAGE = "A avaliacao so pode ser realizada apos a conclusao da solicitacao.";
 
     private final RatingRepository ratingRepository;
     private final ServiceRequestRepository serviceRequestRepository;
@@ -38,7 +41,11 @@ public class RatingService {
         UserEntity user = findUser(userId);
         ServiceRequestEntity serviceRequest = serviceRequestRepository.findById(request.requestId())
                 .filter(entity -> entity.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitação não encontrada para avaliação"));
+                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada para avaliacao"));
+
+        if (serviceRequest.getStatus() != RequestStatus.CONCLUIDO) {
+            throw new BusinessException(COMPLETED_ONLY_MESSAGE);
+        }
 
         RatingEntity rating = ratingRepository.findByUserAndRequest(user, serviceRequest)
                 .orElseGet(() -> RatingEntity.builder()
@@ -56,11 +63,11 @@ public class RatingService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuário autenticado é obrigatório");
+            throw new BusinessException("Usuario autenticado e obrigatorio");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
     }
 
     private RatingResponse toResponse(RatingEntity entity) {

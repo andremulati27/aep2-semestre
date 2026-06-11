@@ -5,35 +5,50 @@ import { useToast } from '@/contexts/ToastContext.jsx';
 import { saveRating } from '@/services/ratings/ratingService.js';
 import { playSystemSound } from '@/services/system/systemSound.js';
 
+const completedOnlyMessage = 'A avaliacao so pode ser realizada apos a conclusao da solicitacao.';
+
 function RatingCard({ onRated = () => undefined, requests = [] }) {
-  const safeRequests = useMemo(() => (Array.isArray(requests) ? requests : []), [requests]);
+  const completedRequests = useMemo(
+    () => (Array.isArray(requests) ? requests.filter((request) => request?.statusValue === 'CONCLUIDO') : []),
+    [requests],
+  );
   const { preferences } = usePreferences();
   const { showToast } = useToast();
   const [requestId, setRequestId] = useState('');
   const [score, setScore] = useState(0);
+  const hasCompletedRequests = completedRequests.length > 0;
 
   useEffect(() => {
-    if (!safeRequests.some((request) => String(request.id) === String(requestId))) {
-      setRequestId(safeRequests[0]?.id ? String(safeRequests[0].id) : '');
+    if (!completedRequests.some((request) => String(request.id) === String(requestId))) {
+      setRequestId(completedRequests[0]?.id ? String(completedRequests[0].id) : '');
+      setScore(0);
     }
-  }, [requestId, safeRequests]);
+  }, [requestId, completedRequests]);
 
   const handleSave = async () => {
+    if (!hasCompletedRequests) {
+      playSystemSound(preferences, 'error');
+      showToast(completedOnlyMessage, 'error');
+      return;
+    }
+
     if (!requestId || score === 0) {
       playSystemSound(preferences, 'error');
-      showToast('Selecione uma solicitacao e uma nota.', 'error');
+      showToast('Selecione uma solicitacao concluida e uma nota.', 'error');
       return;
     }
 
     try {
       await saveRating({ requestId: Number(requestId), score });
       playSystemSound(preferences, 'success');
-      showToast('Avaliacao salva com sucesso.');
+      showToast('Avaliacao realizada com sucesso!');
       onRated(Number(requestId));
+      setRequestId('');
       setScore(0);
-    } catch {
+    } catch (requestError) {
+      const message = requestError.response?.data?.message ?? 'Nao foi possivel salvar a avaliacao agora.';
       playSystemSound(preferences, 'error');
-      showToast('Nao foi possivel salvar a avaliacao agora.', 'error');
+      showToast(message, 'error');
     }
   };
 
@@ -41,14 +56,18 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
     <section className="dashboard-panel rating-panel">
       <div className="dashboard-panel__header">
         <h2>Avaliacao de Atendimento</h2>
-        <span>1 a 5 estrelas</span>
+        <span>Solicitacoes concluidas</span>
       </div>
 
-      <label className="rating-panel__field">
+      <label className="rating-panel__field" title={!hasCompletedRequests ? completedOnlyMessage : undefined}>
         Solicitacao
-        <select value={requestId} onChange={(event) => setRequestId(event.target.value)}>
-          <option value="">Selecione</option>
-          {safeRequests.map((request) => (
+        <select
+          disabled={!hasCompletedRequests}
+          value={requestId}
+          onChange={(event) => setRequestId(event.target.value)}
+        >
+          <option value="">{hasCompletedRequests ? 'Selecione' : 'Nenhuma solicitacao concluida'}</option>
+          {completedRequests.map((request) => (
             <option key={request.id} value={request.id}>
               #{request.id} - {request.title}
             </option>
@@ -56,13 +75,17 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
         </select>
       </label>
 
+      {!hasCompletedRequests && <p className="rating-panel__message">{completedOnlyMessage}</p>}
+
       <div className="rating-stars" aria-label="Nota do atendimento">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             aria-label={`Avaliar com ${star} estrelas`}
             className={star <= score ? 'is-selected' : ''}
+            disabled={!hasCompletedRequests}
             key={star}
             onClick={() => setScore(star)}
+            title={!hasCompletedRequests ? completedOnlyMessage : undefined}
             type="button"
           >
             <Star fill="currentColor" size={22} strokeWidth={1.8} />
@@ -70,7 +93,13 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
         ))}
       </div>
 
-      <button className="btn btn-dark w-100" disabled={safeRequests.length === 0} onClick={handleSave} type="button">
+      <button
+        className="btn btn-dark w-100"
+        disabled={!hasCompletedRequests}
+        onClick={handleSave}
+        title={!hasCompletedRequests ? completedOnlyMessage : undefined}
+        type="button"
+      >
         Salvar avaliacao
       </button>
     </section>

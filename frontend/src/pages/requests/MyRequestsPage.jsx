@@ -74,7 +74,9 @@ function MyRequestsPage() {
   const metrics = dashboard.metrics;
   const statusChart = dashboard.statusChart;
   const visibleRequests = safePreferences?.showRecentHistory ? requests : [];
-  const unratedRequests = requests.filter((request) => !ratedRequestIds.includes(request.id));
+  const ratableRequests = requests.filter(
+    (request) => request.statusValue === 'CONCLUIDO' && !ratedRequestIds.includes(request.id),
+  );
 
   return (
     <DashboardLayout>
@@ -105,7 +107,7 @@ function MyRequestsPage() {
           <section className="dashboard-grid">
             <RequestsStatusLineChart data={statusChart} />
             <RatingCard
-              requests={unratedRequests}
+              requests={ratableRequests}
               onRated={(requestId) => setRatedRequestIds((currentIds) => [...currentIds, requestId])}
             />
           </section>
