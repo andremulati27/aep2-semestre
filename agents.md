@@ -713,3 +713,40 @@ Merge:
   - H2 em `http://localhost:8080/h2-console`.
   - Proxy `http://localhost:5173/api/health` retornou `200`.
 - Pendente tecnico: `npm audit` ainda reporta vulnerabilidades em dependencias npm, sem bloquear o startup local.
+
+## 32. Atualizacao Rating e Logo 2026-06-11
+
+- Regra de avaliacao alterada: somente solicitacoes com status `CONCLUIDO` podem ser avaliadas.
+- Frontend:
+  - `MyRequestsPage.jsx` envia ao card de avaliacao apenas solicitacoes concluidas ainda nao avaliadas na sessao.
+  - `RatingCard.jsx` filtra novamente por `CONCLUIDO`, desabilita select/estrelas/botao quando nao ha solicitacao concluida e exibe mensagem clara.
+  - Apos avaliacao bem-sucedida, a nota e a solicitacao selecionada sao resetadas.
+  - Toast de sucesso atualizado para `Avaliacao realizada com sucesso!`.
+- Backend:
+  - `RatingService.java` valida o status da solicitacao antes de criar ou atualizar rating.
+  - Tentativa de avaliar solicitacao nao concluida retorna resposta padronizada com erro e mensagem `A avaliacao so pode ser realizada apos a conclusao da solicitacao.`.
+  - Validacao existente de usuario, propriedade da solicitacao e rating unico por usuario/solicitacao foi mantida.
+- Logo:
+  - Nao havia arquivo de imagem anexado alem do prompt de texto; foram criados assets SVG equivalentes no projeto.
+  - Criados `frontend/public/branding/logo-white.svg`, `logo-dark.svg` e `logo-icon-dark.svg`.
+  - `PortalLogo.jsx` passou a usar assets de imagem com suporte a tom `light`, `dark` e `auto`.
+  - Login e sidebar usam o logo branco sobre fundo escuro.
+  - Favicon atualizado para o asset escuro.
+- Arquivos principais alterados:
+  - `backend/src/main/java/br/com/portaldocidadao/service/RatingService.java`.
+  - `frontend/src/components/ratings/RatingCard.jsx`.
+  - `frontend/src/pages/requests/MyRequestsPage.jsx`.
+  - `frontend/src/components/branding/PortalLogo.jsx`.
+  - `frontend/src/components/auth/AuthCard.jsx`.
+  - `frontend/src/components/sidebar/Sidebar.jsx`.
+  - `frontend/src/styles/global.css`.
+  - `frontend/index.html`.
+- Validacoes executadas:
+  - `npm --prefix frontend run lint`.
+  - `npm run build`.
+  - `backend/mvnw.cmd -f backend/pom.xml clean test`.
+  - `npm run dev` na raiz.
+  - API runtime: rating de solicitacao `EM_ANDAMENTO` retornou `400`.
+  - API runtime: apos atualizar status para `CONCLUIDO`, rating retornou sucesso.
+  - Assets `/branding/logo-white.svg`, `/branding/logo-dark.svg`, `/branding/logo-icon-dark.svg` e `/login` retornaram `200`.
+- Pendencia: substituir os SVGs gerados pelo arquivo oficial do usuario quando ele for anexado ao projeto.
