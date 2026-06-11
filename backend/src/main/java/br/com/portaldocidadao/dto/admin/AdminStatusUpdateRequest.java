@@ -5,10 +5,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record AdminStatusUpdateRequest(
-        @NotNull(message = "status e obrigatorio")
+        @NotNull(message = "status é obrigatório")
         RequestStatus status,
 
-        @Size(max = 120, message = "andamento deve ter no maximo 120 caracteres")
+        @Size(max = 120, message = "andamento deve ter no máximo 120 caracteres")
         String progress
 ) {
 }

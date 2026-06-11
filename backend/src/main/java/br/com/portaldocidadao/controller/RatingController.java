@@ -26,7 +26,7 @@ public class RatingController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<RatingResponse>>> list(@RequestHeader("X-User-Id") Long userId) {
-        return ResponseEntity.ok(ApiResponse.success("Avaliacoes carregadas", ratingService.listByUser(userId)));
+        return ResponseEntity.ok(ApiResponse.success("Avaliações carregadas", ratingService.listByUser(userId)));
     }
 
     @PostMapping

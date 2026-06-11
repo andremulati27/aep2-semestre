@@ -26,12 +26,12 @@ public class AdminRequestController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<AdminRequestResponse>>> list() {
-        return ResponseEntity.ok(ApiResponse.success("Solicitacoes administrativas carregadas", serviceRequestService.listAdminRequests()));
+        return ResponseEntity.ok(ApiResponse.success("Solicitações administrativas carregadas", serviceRequestService.listAdminRequests()));
     }
 
     @GetMapping("/{requestId}")
     public ResponseEntity<ApiResponse<AdminRequestResponse>> details(@PathVariable Long requestId) {
-        return ResponseEntity.ok(ApiResponse.success("Solicitacao administrativa carregada", serviceRequestService.getAdminRequest(requestId)));
+        return ResponseEntity.ok(ApiResponse.success("Solicitação administrativa carregada", serviceRequestService.getAdminRequest(requestId)));
     }
 
     @PatchMapping("/{requestId}/status")

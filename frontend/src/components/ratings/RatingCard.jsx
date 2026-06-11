@@ -5,7 +5,7 @@ import { useToast } from '@/contexts/ToastContext.jsx';
 import { saveRating } from '@/services/ratings/ratingService.js';
 import { playSystemSound } from '@/services/system/systemSound.js';
 
-const completedOnlyMessage = 'A avaliacao so pode ser realizada apos a conclusao da solicitacao.';
+const completedOnlyMessage = 'A avaliação só pode ser realizada após a conclusão da solicitação.';
 
 function RatingCard({ onRated = () => undefined, requests = [] }) {
   const completedRequests = useMemo(
@@ -34,19 +34,19 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
 
     if (!requestId || score === 0) {
       playSystemSound(preferences, 'error');
-      showToast('Selecione uma solicitacao concluida e uma nota.', 'error');
+      showToast('Selecione uma solicitação concluída e uma nota.', 'error');
       return;
     }
 
     try {
       await saveRating({ requestId: Number(requestId), score });
       playSystemSound(preferences, 'success');
-      showToast('Avaliacao realizada com sucesso!');
+      showToast('Avaliação realizada com sucesso!');
       onRated(Number(requestId));
       setRequestId('');
       setScore(0);
     } catch (requestError) {
-      const message = requestError.response?.data?.message ?? 'Nao foi possivel salvar a avaliacao agora.';
+      const message = requestError.response?.data?.message ?? 'Não foi possível salvar a avaliação agora.';
       playSystemSound(preferences, 'error');
       showToast(message, 'error');
     }
@@ -55,18 +55,18 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
   return (
     <section className="dashboard-panel rating-panel">
       <div className="dashboard-panel__header">
-        <h2>Avaliacao de Atendimento</h2>
-        <span>Solicitacoes concluidas</span>
+        <h2>Avaliação de Atendimento</h2>
+        <span>Solicitações concluídas</span>
       </div>
 
       <label className="rating-panel__field" title={!hasCompletedRequests ? completedOnlyMessage : undefined}>
-        Solicitacao
+        Solicitação
         <select
           disabled={!hasCompletedRequests}
           value={requestId}
           onChange={(event) => setRequestId(event.target.value)}
         >
-          <option value="">{hasCompletedRequests ? 'Selecione' : 'Nenhuma solicitacao concluida'}</option>
+          <option value="">{hasCompletedRequests ? 'Selecione' : 'Nenhuma solicitação disponível para avaliação.'}</option>
           {completedRequests.map((request) => (
             <option key={request.id} value={request.id}>
               #{request.id} - {request.title}
@@ -100,7 +100,7 @@ function RatingCard({ onRated = () => undefined, requests = [] }) {
         title={!hasCompletedRequests ? completedOnlyMessage : undefined}
         type="button"
       >
-        Salvar avaliacao
+        Salvar avaliação
       </button>
     </section>
   );

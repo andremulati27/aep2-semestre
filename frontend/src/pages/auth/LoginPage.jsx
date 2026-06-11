@@ -19,7 +19,6 @@ function LoginPage() {
   const handleLogin = async (event) => {
     event.preventDefault();
     setError('');
-
     setIsLoginLoading(true);
 
     try {

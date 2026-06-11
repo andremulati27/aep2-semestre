@@ -12,20 +12,20 @@ import java.time.LocalDate;
 
 public record RegisterRequest(
         @NotBlank(message = "Nome completo é obrigatório")
-        @Size(max = 120, message = "Nome completo deve ter no maximo 120 caracteres")
+        @Size(max = 120, message = "Nome completo deve ter no máximo 120 caracteres")
         String fullName,
 
         @NotBlank(message = "Email é obrigatório")
         @Email(message = "Email inválido")
-        @Size(max = 160, message = "Email deve ter no maximo 160 caracteres")
+        @Size(max = 160, message = "Email deve ter no máximo 160 caracteres")
         String email,
 
         @NotBlank(message = "CPF é obrigatório")
-        @Pattern(regexp = "\\d{11}", message = "CPF deve conter 11 digitos")
+        @Pattern(regexp = "\\d{11}", message = "CPF deve conter 11 dígitos")
         String cpf,
 
         @NotBlank(message = "Telefone é obrigatório")
-        @Pattern(regexp = "\\d{10,11}", message = "Telefone deve conter DDD e numero")
+        @Pattern(regexp = "\\d{10,11}", message = "Telefone deve conter DDD e número")
         String phone,
 
         @NotNull(message = "Data de nascimento é obrigatória")

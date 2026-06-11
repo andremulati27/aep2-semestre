@@ -3,13 +3,13 @@ import api from '@/services/api.js';
 const statusMap = {
   EM_ANDAMENTO: { key: 'inProgress', label: 'Em andamento' },
   PENDENTE: { key: 'pending', label: 'Pendente' },
-  CONCLUIDO: { key: 'completed', label: 'Concluida' },
+  CONCLUIDO: { key: 'completed', label: 'Concluída' },
   CANCELADO: { key: 'canceled', label: 'Cancelada' },
 };
 
 const priorityMap = {
   BAIXA: { key: 'low', label: 'Baixa' },
-  MEDIA: { key: 'medium', label: 'Media' },
+  MEDIA: { key: 'medium', label: 'Média' },
   ALTA: { key: 'high', label: 'Alta' },
 };
 
@@ -34,9 +34,9 @@ function mapAdminRequest(request) {
 
   return {
     id: request?.id,
-    requesterName: request?.requesterName ?? 'Cidadao',
+    requesterName: request?.requesterName ?? 'Cidadão',
     requesterEmail: request?.requesterEmail ?? '',
-    title: request?.title ?? 'Solicitacao sem titulo',
+    title: request?.title ?? 'Solicitação sem título',
     description: request?.description ?? '',
     category: request?.category ?? 'Geral',
     location: request?.location ?? '',

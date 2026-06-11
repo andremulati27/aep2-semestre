@@ -37,11 +37,11 @@ public class UserProfileService {
         String nextEmail = normalizeEmail(request.email());
 
         if (user.isTemporary()) {
-            throw new BusinessException("Visitantes nao podem alterar perfil");
+            throw new BusinessException("Visitantes não podem alterar perfil");
         }
 
         if (!user.getEmail().equalsIgnoreCase(nextEmail) && userRepository.existsByEmailAndIdNot(nextEmail, user.getId())) {
-            throw new BusinessException("Email ja cadastrado para outro usuario");
+            throw new BusinessException("Email já cadastrado para outro usuário");
         }
 
         user.setFullName(request.fullName().trim());

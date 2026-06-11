@@ -12,7 +12,7 @@ function PortalLogo({ compact = false, tone = 'auto' }) {
   return (
     <div className={`portal-logo portal-logo--${resolvedTone} ${compact ? 'portal-logo--compact' : ''}`}>
       <img
-        alt={compact ? 'Portal do Cidadao' : ''}
+        alt={compact ? 'Portal do Cidadão' : ''}
         aria-hidden={!compact}
         className="portal-logo__image"
         src={logoSources[resolvedTone] ?? logoSources.dark}

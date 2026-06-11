@@ -12,7 +12,7 @@ const initialForm = {
   description: '',
   category: 'Infraestrutura',
   location: '',
-  occurrenceType: 'Iluminacao publica',
+  occurrenceType: 'Iluminação pública',
   observations: '',
 };
 
@@ -54,10 +54,10 @@ function CreateRequestPage() {
       const request = await createRequest(form);
       await Promise.all(attachments.map((file) => uploadRequestAttachment(request.id, file)));
       playSystemSound(preferences, 'success');
-      showToast('Solicitacao criada com sucesso.');
-      navigate('/minhas-solicitacoes', { state: { message: 'Solicitacao criada com sucesso.' } });
+      showToast('Solicitação criada com sucesso.');
+      navigate('/minhas-solicitacoes', { state: { message: 'Solicitação criada com sucesso.' } });
     } catch (requestError) {
-      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel criar a solicitacao.';
+      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível criar a solicitação.';
       playSystemSound(preferences, 'error');
       setError(errorMessage);
       showToast(errorMessage, 'error');
@@ -70,9 +70,9 @@ function CreateRequestPage() {
     <DashboardLayout>
       <section className="dashboard-topbar">
         <div>
-          <span className="dashboard-kicker">Nova solicitacao</span>
-          <h1>Criar Solicitacao</h1>
-          <p>Registre uma demanda para acompanhamento pelo Portal do Cidadao.</p>
+          <span className="dashboard-kicker">Nova solicitação</span>
+          <h1>Criar Solicitação</h1>
+          <p>Registre uma demanda para acompanhamento pelo Portal do Cidadão.</p>
         </div>
       </section>
 
@@ -80,7 +80,7 @@ function CreateRequestPage() {
         {error && <div className="alert alert-danger">{error}</div>}
         <form className="request-form" onSubmit={handleSubmit}>
           <label>
-            Titulo
+            Título
             <input
               required
               type="text"
@@ -89,7 +89,7 @@ function CreateRequestPage() {
             />
           </label>
           <label>
-            Descricao detalhada
+            Descrição detalhada
             <textarea
               required
               rows="5"
@@ -104,37 +104,37 @@ function CreateRequestPage() {
                 <option>Infraestrutura</option>
                 <option>Meio ambiente</option>
                 <option>Atendimento</option>
-                <option>Saude</option>
+                <option>Saúde</option>
                 <option>Transporte</option>
                 <option>Limpeza urbana</option>
               </select>
             </label>
             <label>
-              Tipo da ocorrencia
+              Tipo da ocorrência
               <select
                 value={form.occurrenceType}
                 onChange={(event) => setForm({ ...form, occurrenceType: event.target.value })}
               >
-                <option>Iluminacao publica</option>
+                <option>Iluminação pública</option>
                 <option>Vazamento</option>
                 <option>Limpeza</option>
-                <option>Manutencao urbana</option>
-                <option>Atendimento ao cidadao</option>
+                <option>Manutenção urbana</option>
+                <option>Atendimento ao cidadão</option>
               </select>
             </label>
           </div>
           <label>
-            Localizacao
+            Localização
             <input
               required
               type="text"
               value={form.location}
               onChange={(event) => setForm({ ...form, location: event.target.value })}
-              placeholder="Rua, bairro ou ponto de referencia"
+              placeholder="Rua, bairro ou ponto de referência"
             />
           </label>
           <label>
-            Observacoes adicionais
+            Observações adicionais
             <textarea
               rows="3"
               value={form.observations}
@@ -152,7 +152,7 @@ function CreateRequestPage() {
             <ImagePlus aria-hidden="true" size={22} />
             <div>
               <strong>Anexos de imagem</strong>
-              <span>Arraste imagens ou selecione arquivos para evidencias.</span>
+              <span>Arraste imagens ou selecione arquivos para evidências.</span>
             </div>
             <input accept="image/*" multiple onChange={(event) => handleFiles(event.target.files)} type="file" />
           </div>
@@ -169,9 +169,9 @@ function CreateRequestPage() {
               ))}
             </div>
           )}
-          <p className="form-helper">A prioridade sera classificada automaticamente conforme categoria e criticidade.</p>
+          <p className="form-helper">A prioridade será classificada automaticamente conforme categoria e criticidade.</p>
           <button className="btn btn-dark" disabled={isSaving} type="submit">
-            {isSaving ? 'Salvando...' : 'Criar solicitacao'}
+            {isSaving ? 'Salvando...' : 'Criar solicitação'}
           </button>
         </form>
       </section>

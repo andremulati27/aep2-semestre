@@ -21,7 +21,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RatingService {
 
-    public static final String COMPLETED_ONLY_MESSAGE = "A avaliacao so pode ser realizada apos a conclusao da solicitacao.";
+    public static final String COMPLETED_ONLY_MESSAGE = "A avaliação só pode ser realizada após a conclusão da solicitação.";
+    public static final String DUPLICATE_RATING_MESSAGE = "Esta solicitação já foi avaliada.";
 
     private final RatingRepository ratingRepository;
     private final ServiceRequestRepository serviceRequestRepository;
@@ -41,19 +42,21 @@ public class RatingService {
         UserEntity user = findUser(userId);
         ServiceRequestEntity serviceRequest = serviceRequestRepository.findById(request.requestId())
                 .filter(entity -> entity.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada para avaliacao"));
+                .orElseThrow(() -> new BusinessException("Solicitação não encontrada para avaliação"));
 
         if (serviceRequest.getStatus() != RequestStatus.CONCLUIDO) {
             throw new BusinessException(COMPLETED_ONLY_MESSAGE);
         }
 
-        RatingEntity rating = ratingRepository.findByUserAndRequest(user, serviceRequest)
-                .orElseGet(() -> RatingEntity.builder()
-                        .user(user)
-                        .request(serviceRequest)
-                        .createdAt(LocalDateTime.now())
-                        .build());
+        if (ratingRepository.findByUserAndRequest(user, serviceRequest).isPresent()) {
+            throw new BusinessException(DUPLICATE_RATING_MESSAGE);
+        }
 
+        RatingEntity rating = RatingEntity.builder()
+                .user(user)
+                .request(serviceRequest)
+                .createdAt(LocalDateTime.now())
+                .build();
         rating.setScore(request.score());
         rating.setComment(request.comment());
         rating.setUpdatedAt(LocalDateTime.now());
@@ -63,11 +66,11 @@ public class RatingService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private RatingResponse toResponse(RatingEntity entity) {
