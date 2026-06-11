@@ -750,3 +750,34 @@ Merge:
   - API runtime: apos atualizar status para `CONCLUIDO`, rating retornou sucesso.
   - Assets `/branding/logo-white.svg`, `/branding/logo-dark.svg`, `/branding/logo-icon-dark.svg` e `/login` retornaram `200`.
 - Pendencia: substituir os SVGs gerados pelo arquivo oficial do usuario quando ele for anexado ao projeto.
+
+## 33. Polimento Final 2026-06-11
+
+- Textos visíveis, toasts, fallbacks, labels, respostas REST e mensagens Bean Validation revisados em português com acentuação correta.
+- Nomenclatura consolidada em frontend e backend:
+  - `Solicitações`
+  - `Minhas Solicitações`
+  - `Criar Solicitação`
+  - `Configurações`
+  - `Avaliação`
+  - `Cidadão`
+  - `Usuário`
+- `Minhas Solicitações` passou a carregar `GET /api/ratings` ao abrir a tela.
+- Solicitações já avaliadas pelo usuário são removidas do card de avaliação após refresh.
+- Backend passou a bloquear segunda avaliação da mesma solicitação pelo mesmo usuário.
+- Mensagem de duplicidade definida: `Esta solicitação já foi avaliada.`.
+- Regra mantida: avaliação só é permitida quando a solicitação está com status `CONCLUIDO`.
+- Banco local H2 de desenvolvimento foi resetado removendo apenas arquivos gerados em `backend/data/`.
+- Uploads locais de desenvolvimento foram resetados removendo apenas arquivos gerados em `backend/uploads/`.
+- Validações executadas:
+  - `npm --prefix frontend run lint`: passou.
+  - `npm run build`: passou.
+  - `backend/mvnw.cmd -f backend/pom.xml clean test`: passou.
+  - `npm run dev`: backend `8080` e frontend `5173` iniciaram.
+  - Fluxo API validado: cadastro, dashboard, criação de solicitação, listagem admin, conclusão via admin, primeira avaliação e refresh lógico por `GET /api/ratings`.
+  - Segunda avaliação da mesma solicitação retornou `400` com `Esta solicitação já foi avaliada.`.
+  - Proxy Vite `http://localhost:5173/api/health` retornou `200`.
+- Itens pendentes após esta etapa:
+  - JWT real no lugar de `X-User-Id`.
+  - Migrations para banco de produção.
+  - Endpoint público seguro para servir anexos/avatares.
