@@ -24,7 +24,7 @@ import { playSystemSound } from '@/services/system/systemSound.js';
 const statusOptions = [
   { label: 'Em andamento', value: 'EM_ANDAMENTO' },
   { label: 'Pendente', value: 'PENDENTE' },
-  { label: 'Concluida', value: 'CONCLUIDO' },
+  { label: 'Concluída', value: 'CONCLUIDO' },
   { label: 'Cancelada', value: 'CANCELADO' },
 ];
 
@@ -47,7 +47,7 @@ function AdminPanelPage() {
   useEffect(() => {
     getAdminRequests()
       .then(setRequests)
-      .catch(() => showToast('Nao foi possivel carregar o painel administrativo.', 'error'))
+      .catch(() => showToast('Não foi possível carregar o painel administrativo.', 'error'))
       .finally(() => setIsLoading(false));
   }, [showToast]);
 
@@ -61,10 +61,10 @@ function AdminPanelPage() {
   }, [requests]);
 
   const metrics = [
-    { id: 'total', label: 'Total de Solicitacoes', trend: `${summary.total} solicitacoes`, value: summary.total },
+    { id: 'total', label: 'Total de Solicitações', trend: `${summary.total} solicitações`, value: summary.total },
     { id: 'inProgress', label: 'Em Andamento', trend: `${summary.inProgress} em andamento`, value: summary.inProgress },
     { id: 'pending', label: 'Pendentes', trend: `${summary.pending} pendentes`, value: summary.pending },
-    { id: 'completed', label: 'Concluidas', trend: `${summary.completed} concluidas`, value: summary.completed },
+    { id: 'completed', label: 'Concluídas', trend: `${summary.completed} concluídas`, value: summary.completed },
     { id: 'canceled', label: 'Canceladas', trend: `${summary.canceled} canceladas`, value: summary.canceled },
   ];
 
@@ -103,10 +103,10 @@ function AdminPanelPage() {
           : updatedStatus;
       replaceRequest(updatedProgress);
       playSystemSound(preferences, 'success');
-      showToast('Solicitacao atualizada.');
+      showToast('Solicitação atualizada.');
     } catch {
       playSystemSound(preferences, 'error');
-      showToast('Nao foi possivel atualizar a solicitacao.', 'error');
+      showToast('Não foi possível atualizar a solicitação.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -116,9 +116,9 @@ function AdminPanelPage() {
     <DashboardLayout>
       <section className="dashboard-topbar">
         <div>
-          <span className="dashboard-kicker">Administracao</span>
+          <span className="dashboard-kicker">Administração</span>
           <h1>Painel Admin</h1>
-          <p>Gerencie solicitacoes, status e andamento dos atendimentos.</p>
+          <p>Gerencie solicitações, status e andamento dos atendimentos.</p>
         </div>
       </section>
 
@@ -131,8 +131,8 @@ function AdminPanelPage() {
       <section className="dashboard-grid admin-dashboard-grid">
         <div className="dashboard-panel">
           <div className="dashboard-panel__header">
-            <h2>Solicitacoes por status</h2>
-            <span>Distribuicao atual</span>
+            <h2>Solicitações por status</h2>
+            <span>Distribuição atual</span>
           </div>
           <div className="chart-frame">
             <ResponsiveContainer height="100%" width="100%">
@@ -152,7 +152,7 @@ function AdminPanelPage() {
 
         <div className="dashboard-panel">
           <div className="dashboard-panel__header">
-            <h2>Visao geral</h2>
+            <h2>Visão geral</h2>
             <span>Status</span>
           </div>
           <div className="chart-frame">
@@ -172,18 +172,18 @@ function AdminPanelPage() {
 
       <section className="dashboard-panel admin-table-panel">
         <div className="dashboard-panel__header">
-          <h2>Solicitacoes</h2>
+          <h2>Solicitações</h2>
           <span>{isLoading ? 'Carregando...' : `${requests.length} registros`}</span>
         </div>
 
         <div className="admin-table">
           <div className="admin-table__head">
-            <span>Solicitacao</span>
+            <span>Solicitação</span>
             <span>Solicitante</span>
             <span>Status</span>
             <span>Prioridade</span>
             <span>Andamento</span>
-            <span>Acoes</span>
+            <span>Ações</span>
           </div>
           {requests.map((request) => (
             <article className="admin-table__row" key={request.id}>
@@ -208,7 +208,7 @@ function AdminPanelPage() {
               </button>
             </article>
           ))}
-          {!isLoading && requests.length === 0 && <p className="empty-state">Nenhuma solicitacao cadastrada.</p>}
+          {!isLoading && requests.length === 0 && <p className="empty-state">Nenhuma solicitação cadastrada.</p>}
         </div>
       </section>
 
@@ -241,7 +241,7 @@ function AdminPanelPage() {
               />
             </label>
             <button className="btn btn-dark" disabled={isSaving} type="submit">
-              {isSaving ? 'Salvando...' : 'Salvar alteracoes'}
+              {isSaving ? 'Salvando...' : 'Salvar alterações'}
             </button>
           </form>
         </div>

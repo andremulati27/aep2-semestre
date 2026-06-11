@@ -1,23 +1,23 @@
 const statusMap = {
   PENDENTE: { key: 'pending', label: 'Pendente' },
   EM_ANDAMENTO: { key: 'inProgress', label: 'Em andamento' },
-  CONCLUIDO: { key: 'completed', label: 'Concluida' },
+  CONCLUIDO: { key: 'completed', label: 'Concluída' },
   CANCELADO: { key: 'canceled', label: 'Cancelada' },
 };
 
 const priorityMap = {
   BAIXA: { key: 'low', label: 'Baixa' },
-  MEDIA: { key: 'medium', label: 'Media' },
+  MEDIA: { key: 'medium', label: 'Média' },
   ALTA: { key: 'high', label: 'Alta' },
 };
 
 export function createEmptyDashboard() {
   return {
     metrics: [
-      { id: 'total', label: 'Total de Solicitacoes', trend: '0 solicitacoes', value: 0 },
-      { id: 'inProgress', label: 'Solicitacoes em Andamento', trend: '0 em andamento', value: 0 },
-      { id: 'pending', label: 'Solicitacoes Pendentes', trend: '0 pendentes', value: 0 },
-      { id: 'completed', label: 'Solicitacoes Concluidas', trend: '0 concluidas', value: 0 },
+      { id: 'total', label: 'Total de Solicitações', trend: '0 solicitações', value: 0 },
+      { id: 'inProgress', label: 'Solicitações em Andamento', trend: '0 em andamento', value: 0 },
+      { id: 'pending', label: 'Solicitações Pendentes', trend: '0 pendentes', value: 0 },
+      { id: 'completed', label: 'Solicitações Concluídas', trend: '0 concluídas', value: 0 },
     ],
     statusChart: [],
     requests: [],
@@ -31,7 +31,7 @@ export function mapRequest(request) {
 
   return {
     id: request?.id ?? crypto.randomUUID(),
-    title: request?.title ?? 'Solicitacao sem titulo',
+    title: request?.title ?? 'Solicitação sem título',
     description: request?.description ?? '',
     category: request?.category ?? 'Geral',
     location: request?.location ?? '',
@@ -65,7 +65,7 @@ export function mapDashboard(summary) {
 function mapMetric(metric) {
   return {
     id: metric?.id ?? 'total',
-    label: metric?.label ?? 'Solicitacoes',
+    label: metric?.label ?? 'Solicitações',
     trend: metric?.trend ?? '',
     value: Number.isFinite(Number(metric?.value)) ? Number(metric.value) : 0,
   };

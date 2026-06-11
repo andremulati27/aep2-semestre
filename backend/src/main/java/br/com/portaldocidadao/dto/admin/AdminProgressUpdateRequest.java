@@ -4,8 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record AdminProgressUpdateRequest(
-        @NotBlank(message = "andamento e obrigatorio")
-        @Size(max = 120, message = "andamento deve ter no maximo 120 caracteres")
+        @NotBlank(message = "andamento é obrigatório")
+        @Size(max = 120, message = "andamento deve ter no máximo 120 caracteres")
         String progress
 ) {
 }

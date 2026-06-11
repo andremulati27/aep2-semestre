@@ -10,6 +10,7 @@ import { getStoredAuth } from '@/services/auth/authStorage.js';
 import { getCachedRequestsDashboard, getRequestsDashboard } from '@/services/requests/requestsService.js';
 import { createEmptyDashboard } from '@/services/requests/requestMappers.js';
 import { defaultPreferences, normalizePreferences } from '@/services/preferences/preferencesService.js';
+import { listRatings } from '@/services/ratings/ratingService.js';
 
 function normalizeDashboard(dashboard) {
   const fallback = createEmptyDashboard();
@@ -42,7 +43,7 @@ function MyRequestsPage() {
       })
       .catch(() => {
         if (isMounted) {
-          setError('Nao foi possivel carregar os dados atualizados agora.');
+          setError('Não foi possível carregar os dados atualizados agora.');
         }
       })
       .finally(() => {
@@ -50,6 +51,14 @@ function MyRequestsPage() {
           setIsLoading(false);
         }
       });
+
+    listRatings()
+      .then((ratings) => {
+        if (isMounted) {
+          setRatedRequestIds(ratings.map((rating) => rating.requestId));
+        }
+      })
+      .catch(() => undefined);
 
     return () => {
       isMounted = false;
@@ -74,7 +83,9 @@ function MyRequestsPage() {
   const metrics = dashboard.metrics;
   const statusChart = dashboard.statusChart;
   const visibleRequests = safePreferences?.showRecentHistory ? requests : [];
-  const unratedRequests = requests.filter((request) => !ratedRequestIds.includes(request.id));
+  const ratableRequests = requests.filter(
+    (request) => request.statusValue === 'CONCLUIDO' && !ratedRequestIds.includes(request.id),
+  );
 
   return (
     <DashboardLayout>
@@ -95,7 +106,7 @@ function MyRequestsPage() {
       </section>
 
       {isLoading && requests.length === 0 ? (
-        <section className="dashboard-skeleton" aria-label="Carregando solicitacoes">
+        <section className="dashboard-skeleton" aria-label="Carregando solicitações">
           <span />
           <span />
           <span />
@@ -105,7 +116,7 @@ function MyRequestsPage() {
           <section className="dashboard-grid">
             <RequestsStatusLineChart data={statusChart} />
             <RatingCard
-              requests={unratedRequests}
+              requests={ratableRequests}
               onRated={(requestId) => setRatedRequestIds((currentIds) => [...currentIds, requestId])}
             />
           </section>

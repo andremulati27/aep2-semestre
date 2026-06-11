@@ -62,10 +62,10 @@ public class ServiceRequestService {
 
         return new ServiceRequestDashboardResponse(
                 List.of(
-                        new ServiceRequestMetricResponse("total", "Total de Solicitacoes", total + " solicitacoes", total),
-                        new ServiceRequestMetricResponse("inProgress", "Solicitacoes em Andamento", inProgress + " em andamento", inProgress),
-                        new ServiceRequestMetricResponse("pending", "Solicitacoes Pendentes", pending + " pendentes", pending),
-                        new ServiceRequestMetricResponse("completed", "Solicitacoes Concluidas", completed + " concluidas", completed)
+                        new ServiceRequestMetricResponse("total", "Total de Solicitações", total + " solicitações", total),
+                        new ServiceRequestMetricResponse("inProgress", "Solicitações em Andamento", inProgress + " em andamento", inProgress),
+                        new ServiceRequestMetricResponse("pending", "Solicitações Pendentes", pending + " pendentes", pending),
+                        new ServiceRequestMetricResponse("completed", "Solicitações Concluídas", completed + " concluídas", completed)
                 ),
                 buildTrend(requests),
                 requests
@@ -112,7 +112,7 @@ public class ServiceRequestService {
                 .occurrenceType(request.occurrenceType().trim())
                 .observations(normalizeOptional(request.observations()))
                 .status(RequestStatus.EM_ANDAMENTO)
-                .assignedTo("Solicitacao em analise pela equipe municipal")
+                .assignedTo("Solicitação em análise pela equipe municipal")
                 .priority(requestPriorityService.classify(
                         request.category(),
                         request.title(),
@@ -153,7 +153,7 @@ public class ServiceRequestService {
 
             return toAttachmentResponse(requestAttachmentRepository.save(attachment));
         } catch (IOException exception) {
-            throw new BusinessException("Nao foi possivel salvar o anexo");
+            throw new BusinessException("Não foi possível salvar o anexo");
         }
     }
 
@@ -201,22 +201,22 @@ public class ServiceRequestService {
 
     private UserEntity findUser(Long userId) {
         if (userId == null) {
-            throw new BusinessException("Usuario autenticado e obrigatorio");
+            throw new BusinessException("Usuário autenticado é obrigatório");
         }
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
     }
 
     private ServiceRequestEntity findRequest(Long requestId) {
         return serviceRequestRepository.findById(requestId)
-                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada"));
+                .orElseThrow(() -> new BusinessException("Solicitação não encontrada"));
     }
 
     private ServiceRequestEntity findOwnedRequest(UserEntity user, Long requestId) {
         return serviceRequestRepository.findById(requestId)
                 .filter(serviceRequest -> serviceRequest.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new BusinessException("Solicitacao nao encontrada"));
+                .orElseThrow(() -> new BusinessException("Solicitação não encontrada"));
     }
 
     private long countByStatus(List<ServiceRequestSummaryResponse> requests, RequestStatus status) {
@@ -265,16 +265,16 @@ public class ServiceRequestService {
 
     private void validateImage(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new BusinessException("Imagem e obrigatoria");
+            throw new BusinessException("Imagem é obrigatória");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new BusinessException("Apenas imagens sao permitidas");
+            throw new BusinessException("Apenas imagens são permitidas");
         }
 
         if (file.getSize() > 5 * 1024 * 1024) {
-            throw new BusinessException("Imagem deve ter no maximo 5MB");
+            throw new BusinessException("Imagem deve ter no máximo 5MB");
         }
     }
 

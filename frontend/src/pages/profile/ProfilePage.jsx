@@ -26,7 +26,7 @@ function ProfilePage() {
   useEffect(() => {
     getProfile()
       .then(setProfile)
-      .catch(() => setError('Nao foi possivel carregar o perfil agora.'));
+      .catch(() => setError('Não foi possível carregar o perfil agora.'));
   }, []);
 
   useEffect(
@@ -55,7 +55,7 @@ function ProfilePage() {
       setMessage('Perfil atualizado com sucesso.');
       showToast('Perfil atualizado com sucesso.');
     } catch (requestError) {
-      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel salvar o perfil agora.';
+      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível salvar o perfil agora.';
       playSystemSound(preferences, 'error');
       setError(errorMessage);
       showToast(errorMessage, 'error');
@@ -77,7 +77,7 @@ function ProfilePage() {
       playSystemSound(preferences, 'success');
       showToast('Foto de perfil atualizada.');
     } catch (requestError) {
-      const errorMessage = requestError.response?.data?.message ?? 'Nao foi possivel atualizar a foto.';
+      const errorMessage = requestError.response?.data?.message ?? 'Não foi possível atualizar a foto.';
       playSystemSound(preferences, 'error');
       setError(errorMessage);
       showToast(errorMessage, 'error');
@@ -108,8 +108,8 @@ function ProfilePage() {
             )}
           </div>
           <div>
-            <strong>{isVisitor ? 'Usuario Visitante' : profile.fullName}</strong>
-            <span>{isVisitor ? 'Edicao de perfil indisponivel para acesso anonimo.' : profile.email}</span>
+            <strong>{isVisitor ? 'Usuário Visitante' : profile.fullName}</strong>
+            <span>{isVisitor ? 'Edição de perfil indisponível para acesso anônimo.' : profile.email}</span>
           </div>
           {!isVisitor && (
             <label className="avatar-upload-button">

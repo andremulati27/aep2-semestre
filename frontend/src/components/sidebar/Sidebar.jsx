@@ -14,10 +14,10 @@ import { logoutSession } from '@/services/auth/authService.js';
 import { confirmNavigation } from '@/services/navigation/navigationGuard.js';
 
 const mainItems = [
-  { icon: ListChecks, label: 'Minhas Solicitacoes', path: '/minhas-solicitacoes' },
-  { icon: FilePlus2, label: 'Criar Solicitacao', path: '/criar-solicitacao' },
+  { icon: ListChecks, label: 'Minhas Solicitações', path: '/minhas-solicitacoes' },
+  { icon: FilePlus2, label: 'Criar Solicitação', path: '/criar-solicitacao' },
   { icon: ShieldCheck, label: 'Painel Admin', path: '/painel-admin' },
-  { icon: Settings, label: 'Configuracoes', path: '/configuracoes' },
+  { icon: Settings, label: 'Configurações', path: '/configuracoes' },
   { icon: UserRound, label: 'Perfil', path: '/perfil' },
 ];
 
@@ -30,7 +30,7 @@ function Sidebar({ user }) {
       await logoutSession();
     } finally {
       clearAuth();
-      navigate('/login', { replace: true, state: { message: 'Sessao encerrada.' } });
+      navigate('/login', { replace: true, state: { message: 'Sessão encerrada.' } });
     }
   };
 
@@ -58,10 +58,10 @@ function Sidebar({ user }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <PortalLogo />
+        <PortalLogo compact={false} tone="light" />
       </div>
 
-      <nav className="sidebar__nav" aria-label="Navegacao principal">
+      <nav className="sidebar__nav" aria-label="Navegação principal">
         <span className="sidebar__section">Menu</span>
         {mainItems.map(renderItem)}
       </nav>
@@ -72,7 +72,7 @@ function Sidebar({ user }) {
         </div>
         <div>
           <strong>{user?.fullName ?? 'Visitante'}</strong>
-          <span>{user?.temporary ? 'Visitante' : 'Cidadao'}</span>
+          <span>{user?.temporary ? 'Visitante' : 'Cidadão'}</span>
         </div>
         <button className="sidebar-logout" onClick={handleLogout} title="Sair" type="button">
           <LogOut aria-hidden="true" size={15} />

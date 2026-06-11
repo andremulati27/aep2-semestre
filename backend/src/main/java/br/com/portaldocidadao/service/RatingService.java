@@ -3,6 +3,7 @@ package br.com.portaldocidadao.service;
 import br.com.portaldocidadao.dto.rating.RatingRequest;
 import br.com.portaldocidadao.dto.rating.RatingResponse;
 import br.com.portaldocidadao.entity.RatingEntity;
+import br.com.portaldocidadao.entity.RequestStatus;
 import br.com.portaldocidadao.entity.ServiceRequestEntity;
 import br.com.portaldocidadao.entity.UserEntity;
 import br.com.portaldocidadao.exception.BusinessException;
@@ -19,6 +20,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class RatingService {
+
+    public static final String COMPLETED_ONLY_MESSAGE = "A avaliação só pode ser realizada após a conclusão da solicitação.";
+    public static final String DUPLICATE_RATING_MESSAGE = "Esta solicitação já foi avaliada.";
 
     private final RatingRepository ratingRepository;
     private final ServiceRequestRepository serviceRequestRepository;
@@ -40,13 +44,19 @@ public class RatingService {
                 .filter(entity -> entity.getUser().getId().equals(user.getId()))
                 .orElseThrow(() -> new BusinessException("Solicitação não encontrada para avaliação"));
 
-        RatingEntity rating = ratingRepository.findByUserAndRequest(user, serviceRequest)
-                .orElseGet(() -> RatingEntity.builder()
-                        .user(user)
-                        .request(serviceRequest)
-                        .createdAt(LocalDateTime.now())
-                        .build());
+        if (serviceRequest.getStatus() != RequestStatus.CONCLUIDO) {
+            throw new BusinessException(COMPLETED_ONLY_MESSAGE);
+        }
 
+        if (ratingRepository.findByUserAndRequest(user, serviceRequest).isPresent()) {
+            throw new BusinessException(DUPLICATE_RATING_MESSAGE);
+        }
+
+        RatingEntity rating = RatingEntity.builder()
+                .user(user)
+                .request(serviceRequest)
+                .createdAt(LocalDateTime.now())
+                .build();
         rating.setScore(request.score());
         rating.setComment(request.comment());
         rating.setUpdatedAt(LocalDateTime.now());

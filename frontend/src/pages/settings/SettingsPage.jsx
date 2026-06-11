@@ -9,21 +9,21 @@ import { playSystemSound } from '@/services/system/systemSound.js';
 
 const preferenceGroups = [
   {
-    title: 'Preferencias',
+    title: 'Preferências',
     items: [
-      ['notifications', 'Receber notificacoes', 'Alertas dentro do portal para mudancas de status.'],
+      ['notifications', 'Receber notificações', 'Alertas dentro do portal para mudanças de status.'],
       ['darkMode', 'Modo escuro', 'Aplica o tema escuro em toda a interface.'],
-      ['keepLogged', 'Manter logado', 'Preserva a sessao local ao reabrir o navegador.'],
+      ['keepLogged', 'Manter logado', 'Preserva a sessão local ao reabrir o navegador.'],
     ],
   },
   {
-    title: 'Experiencia',
+    title: 'Experiência',
     items: [
-      ['soundsEnabled', 'Sons do sistema', 'Ativa retornos sonoros para acoes importantes.'],
-      ['emailNotifications', 'Notificacoes por email', 'Permite comunicacoes por email quando disponivel.'],
-      ['compactMode', 'Compactar dashboard', 'Reduz espacamentos do painel principal.'],
-      ['showRecentHistory', 'Exibir historico recente', 'Mantem o historico em destaque em Minhas Solicitacoes.'],
-      ['autoRefresh', 'Auto atualizar solicitacoes', 'Atualiza o painel periodicamente.'],
+      ['soundsEnabled', 'Sons do sistema', 'Ativa retornos sonoros para ações importantes.'],
+      ['emailNotifications', 'Notificações por email', 'Permite comunicações por email quando disponível.'],
+      ['compactMode', 'Compactar dashboard', 'Reduz espaçamentos do painel principal.'],
+      ['showRecentHistory', 'Exibir histórico recente', 'Mantém o histórico em destaque em Minhas Solicitações.'],
+      ['autoRefresh', 'Auto atualizar solicitações', 'Atualiza o painel periodicamente.'],
     ],
   },
 ];
@@ -78,10 +78,10 @@ function SettingsPage() {
     try {
       await savePreferences(patch);
       playSystemSound(draftPreferences, 'success');
-      showToast('Configuracoes aplicadas.');
+      showToast('Configurações aplicadas.');
     } catch {
       playSystemSound(draftPreferences, 'error');
-      showToast('Nao foi possivel salvar as configuracoes.', 'error');
+      showToast('Não foi possível salvar as configurações.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -98,9 +98,9 @@ function SettingsPage() {
     <DashboardLayout>
       <section className="dashboard-topbar">
         <div>
-          <span className="dashboard-kicker">Preferencias</span>
-          <h1>Configuracoes</h1>
-          <p>Ajustes persistidos para sua experiencia no portal.</p>
+          <span className="dashboard-kicker">Preferências</span>
+          <h1>Configurações</h1>
+          <p>Ajustes persistidos para sua experiência no portal.</p>
         </div>
       </section>
 
@@ -132,9 +132,9 @@ function SettingsPage() {
         </div>
 
         <footer className="settings-footer">
-          <span>{hasChanges ? `${changedFields.length} alteracao(oes) pendente(s)` : 'Nenhuma alteracao pendente'}</span>
+          <span>{hasChanges ? `${changedFields.length} alteração(ões) pendente(s)` : 'Nenhuma alteração pendente'}</span>
           <button className="btn btn-dark" disabled={!hasChanges || isSaving} onClick={handleApply} type="button">
-            {isSaving ? 'Aplicando...' : 'Aplicar configuracoes'}
+            {isSaving ? 'Aplicando...' : 'Aplicar configurações'}
           </button>
         </footer>
       </section>
@@ -142,8 +142,8 @@ function SettingsPage() {
       {pendingPath && (
         <div className="portal-modal-backdrop" role="presentation">
           <div className="portal-modal">
-            <h2>Alteracoes nao salvas</h2>
-            <p>Voce tem configuracoes pendentes. Salve antes de sair ou descarte as mudancas.</p>
+            <h2>Alterações não salvas</h2>
+            <p>Você tem configurações pendentes. Salve antes de sair ou descarte as mudanças.</p>
             <div className="modal-actions">
               <button className="btn btn-light" onClick={() => setPendingPath('')} type="button">
                 Continuar editando

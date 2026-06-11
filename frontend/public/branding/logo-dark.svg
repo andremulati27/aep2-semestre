@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 44" role="img" aria-label="Portal do Cidadao">
+  <rect x="2" y="2" width="40" height="40" rx="12" fill="#11151d"/>
+  <path d="M14 29V18.5L22 13l8 5.5V29M17 29h10M22 19v10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="52" y="19" fill="#11151d" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">Portal do</text>
+  <text x="52" y="35" fill="#11151d" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="900">Cidadao</text>
+</svg>

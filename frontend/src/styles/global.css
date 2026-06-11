@@ -35,39 +35,20 @@ textarea {
   align-items: center;
   color: inherit;
   display: inline-flex;
-  gap: 10px;
   min-width: 0;
 }
 
-.portal-logo__mark {
-  flex: 0 0 36px;
-  height: 36px;
-  width: 36px;
+.portal-logo__image {
+  display: block;
+  height: 44px;
+  max-width: 168px;
+  object-fit: contain;
+  width: 168px;
 }
 
-.portal-logo__base {
-  fill: #ffffff;
-}
-
-.portal-logo__line {
-  fill: none;
-  stroke: var(--color-dark);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.2;
-}
-
-.portal-logo__text {
-  color: #ffffff;
-  display: grid;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.05;
-}
-
-.portal-logo__text strong {
-  font-size: 1rem;
-  font-weight: 800;
+.portal-logo--compact .portal-logo__image {
+  height: 40px;
+  width: 44px;
 }
 
 .auth-shell {
@@ -108,7 +89,7 @@ textarea {
 
 .auth-brand {
   align-items: center;
-  background: var(--color-dark);
+  background: #11151d;
   border-radius: var(--radius-md);
   color: #ffffff;
   display: flex;
@@ -169,13 +150,9 @@ textarea {
   display: none;
 }
 
-.auth-shell--login .portal-logo__mark {
-  height: 32px;
-  width: 32px;
-}
-
-.auth-shell--login .portal-logo__text strong {
-  font-size: 0.94rem;
+.auth-shell--login .portal-logo__image {
+  height: 40px;
+  width: 153px;
 }
 
 .auth-form .form-control,
@@ -569,10 +546,6 @@ textarea {
   gap: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 10px;
-}
-
-.sidebar .portal-logo__line {
-  stroke: #11151d;
 }
 
 .metric-grid--admin {
@@ -1296,11 +1269,17 @@ textarea {
     padding-right: 12px;
   }
 
-  .sidebar .portal-logo__text,
   .sidebar-link span,
   .sidebar__section,
   .sidebar-user div:not(.sidebar-user__avatar) {
     display: none;
+  }
+
+  .sidebar .portal-logo__image {
+    height: 40px;
+    object-fit: cover;
+    object-position: left center;
+    width: 44px;
   }
 
   .sidebar-link {
