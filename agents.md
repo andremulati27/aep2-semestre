@@ -683,3 +683,33 @@ Merge:
 - Perfil removeu o switch de notificacao e permite atualizacao segura de email.
 - Sons do sistema adicionados para acoes principais quando habilitados.
 - Validacoes executadas: `mvnw.cmd test`, `npm run lint` e `npm run build`.
+
+## 31. Atualizacao Runtime 2026-06-11
+
+- Corrigida a configuracao raiz de `npm run dev` para usar `concurrently` local.
+- Dependencia raiz confirmada: `concurrently`.
+- Scripts raiz atualizados:
+  - `dev`: inicia backend e frontend com logs nomeados.
+  - `dev:backend`: `cd backend && mvnw.cmd spring-boot:run`.
+  - `dev:frontend`: `cd frontend && npm run dev`.
+  - `install:all`: instala dependencias da raiz e do frontend.
+  - `build`: executa build do frontend a partir da raiz.
+- Maven Wrapper confirmado em `backend/mvnw`, `backend/mvnw.cmd` e `backend/.mvn/wrapper`.
+- Compatibilidade Windows validada com `mvnw.cmd`.
+- Integracao conferida:
+  - Vite proxy `/api` aponta para `http://localhost:8080`.
+  - CORS permite `http://localhost:5173`.
+  - Endpoints de auth, requests, admin, settings e profile permanecem sob `/api`.
+- Validacoes executadas:
+  - `npm install`.
+  - `cd frontend && npm install`.
+  - `npm run build`.
+  - `npm --prefix frontend run lint`.
+  - `backend/mvnw.cmd test`.
+  - `npm run dev` na raiz.
+- Resultado do runtime:
+  - Backend em `http://localhost:8080`.
+  - Frontend em `http://localhost:5173`.
+  - H2 em `http://localhost:8080/h2-console`.
+  - Proxy `http://localhost:5173/api/health` retornou `200`.
+- Pendente tecnico: `npm audit` ainda reporta vulnerabilidades em dependencias npm, sem bloquear o startup local.

@@ -1,6 +1,6 @@
-# Portal do Cidadão
+# Portal do Cidadao
 
-Sistema para abertura, acompanhamento e gestão de solicitações de serviços públicos.
+Sistema para abertura, acompanhamento e gestao de solicitacoes de servicos publicos.
 
 ## Stack
 
@@ -12,27 +12,41 @@ Sistema para abertura, acompanhamento e gestão de solicitações de serviços p
 
 ```text
 portal-do-cidadao/
-├── frontend/
-├── backend/
-├── package.json
-├── agents.md
-└── README.md
+|-- frontend/
+|-- backend/
+|-- package.json
+|-- agents.md
+`-- README.md
 ```
 
 ## Como executar
 
-### Execução unificada
+### Preparar dependencias
 
 ```bash
-npm install
+npm run install:all
+```
+
+Esse comando instala as dependencias da raiz e do frontend.
+
+### Execucao unificada
+
+```bash
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+O comando usa `concurrently` instalado localmente no projeto, sem depender de instalacao global.
 
-API: `http://localhost:8080/api`
+Servicos:
 
-Console H2: `http://localhost:8080/h2-console`
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:8080/api`
+- Console H2: `http://localhost:8080/h2-console`
+
+Scripts executados:
+
+- Backend: `cd backend && mvnw.cmd spring-boot:run`
+- Frontend: `cd frontend && npm run dev`
 
 ### Frontend separado
 
@@ -42,15 +56,24 @@ npm install
 npm run dev
 ```
 
-Aplicação: `http://localhost:5173`
+Aplicacao: `http://localhost:5173`
 
 ### Backend separado
 
-Instale Java 21 antes de executar. O Maven Wrapper já está incluído.
+Instale Java 21 antes de executar. O Maven Wrapper ja esta incluido.
+
+Windows CMD/PowerShell:
 
 ```bash
 cd backend
 mvnw.cmd spring-boot:run
+```
+
+Git Bash, se necessario:
+
+```bash
+cd backend
+./mvnw.cmd spring-boot:run
 ```
 
 API: `http://localhost:8080/api`
@@ -60,16 +83,23 @@ Console H2: `http://localhost:8080/h2-console`
 Credenciais H2 locais:
 
 - JDBC URL: `jdbc:h2:file:./data/portalcidadao`
-- Usuário: `sa`
+- Usuario: `sa`
 - Senha: vazia
+
+## Integracao local
+
+- O Vite proxy encaminha `/api` para `http://localhost:8080`.
+- O backend libera CORS para `http://localhost:5173`.
+- O frontend usa `/api` como base URL padrao.
+- Os fluxos de login, cadastro, solicitacoes, painel admin, configuracoes e perfil usam endpoints sob `/api`.
 
 ## Git Flow
 
-- `main`: produção
-- `develop`: homologação e desenvolvimento integrado
+- `main`: producao
+- `develop`: homologacao e desenvolvimento integrado
 - `feature/*`: novas funcionalidades
-- `fix/*`: correções
-- `hotfix/*`: correções urgentes em produção
-- `release/*`: preparação de versões
+- `fix/*`: correcoes
+- `hotfix/*`: correcoes urgentes em producao
+- `release/*`: preparacao de versoes
 
 Todo commit deve seguir Conventional Commits.
