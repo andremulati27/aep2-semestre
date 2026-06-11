@@ -58,7 +58,7 @@ function Sidebar({ user }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <PortalLogo />
+        <PortalLogo compact={false} tone="light" />
       </div>
 
       <nav className="sidebar__nav" aria-label="Navegacao principal">

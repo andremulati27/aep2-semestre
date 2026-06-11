@@ -1,17 +1,22 @@
-function PortalLogo({ compact = false }) {
+import { useTheme } from '@/contexts/ThemeContext.jsx';
+
+const logoSources = {
+  dark: '/branding/logo-dark.svg',
+  light: '/branding/logo-white.svg',
+};
+
+function PortalLogo({ compact = false, tone = 'auto' }) {
+  const { theme } = useTheme();
+  const resolvedTone = tone === 'auto' ? (theme === 'dark' ? 'light' : 'dark') : tone;
+
   return (
-    <div className="portal-logo">
-      <svg aria-hidden="true" className="portal-logo__mark" viewBox="0 0 40 40">
-        <rect className="portal-logo__base" height="32" rx="10" width="32" x="4" y="4" />
-        <path className="portal-logo__line" d="M13 25V16.5L20 12l7 4.5V25" />
-        <path className="portal-logo__line" d="M16 25h8M20 17v8" />
-      </svg>
-      {!compact && (
-        <span className="portal-logo__text">
-          Portal do
-          <strong>Cidadão</strong>
-        </span>
-      )}
+    <div className={`portal-logo portal-logo--${resolvedTone} ${compact ? 'portal-logo--compact' : ''}`}>
+      <img
+        alt={compact ? 'Portal do Cidadao' : ''}
+        aria-hidden={!compact}
+        className="portal-logo__image"
+        src={logoSources[resolvedTone] ?? logoSources.dark}
+      />
     </div>
   );
 }
